@@ -25,25 +25,23 @@ export async function middleware(request: NextRequest) {
     },
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const { data: { user } } = await supabase.auth.getUser()
   const path = request.nextUrl.pathname
+  const isAdmin = Boolean(
+    user && process.env.ADMIN_USER_ID && user.id === process.env.ADMIN_USER_ID,
+  )
 
-  // Protect /admin routes (except the login page itself)
-  if (path.startsWith('/admin') && path !== '/admin/login') {
-    if (!user) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/admin/login'
-      return NextResponse.redirect(url)
-    }
+  if (path.startsWith('/admin') && path !== '/admin/login' && !isAdmin) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/admin/login'
+    url.searchParams.set('error', user ? 'unauthorized' : 'session')
+    return NextResponse.redirect(url)
   }
 
-  // If logged in and visiting login, send to dashboard
-  if (path === '/admin/login' && user) {
+  if (path === '/admin/login' && isAdmin) {
     const url = request.nextUrl.clone()
     url.pathname = '/admin'
+    url.search = ''
     return NextResponse.redirect(url)
   }
 
