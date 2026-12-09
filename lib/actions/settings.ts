@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
+import { requireAdmin } from "@/lib/supabase/admin"
 
 export type ActionResult =
   | { ok: true; message: string }
@@ -23,7 +23,7 @@ export async function updateSettings(
   const map_embed = String(formData.get("map_embed") || "").trim() || null
   const primary_color = String(formData.get("primary_color") || "").trim() || null
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   const { error } = await supabase
     .from("settings")
