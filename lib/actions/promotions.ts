@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { createClient } from "@/lib/supabase/server"
+import { requireAdmin } from "@/lib/supabase/admin"
 
 export type ActionResult =
   | { ok: true; redirect?: string }
@@ -27,7 +27,7 @@ export async function createPromotion(
 
   if (!title) return { ok: false, error: "El título es obligatorio." }
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   const { error } = await supabase.from("promotions").insert({
     ...(id ? { id } : {}),
@@ -71,7 +71,7 @@ export async function updatePromotion(
 
   if (!title) return { ok: false, error: "El título es obligatorio." }
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   const { error } = await supabase
     .from("promotions")
@@ -105,7 +105,7 @@ export async function deletePromotion(
   const id = String(formData.get("id") || "")
   if (!id) return { ok: false, error: "ID de promoción faltante." }
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   // Fetch the promotion to get the banner URL before deleting
   const { data: promo } = await supabase

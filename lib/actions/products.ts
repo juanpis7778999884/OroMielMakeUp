@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { requireAdmin } from "@/lib/supabase/admin"
 import { slugify } from "@/lib/format"
 
 const STORAGE_BUCKET = "product-images"
@@ -78,7 +79,7 @@ export async function createProduct(
   if (isNaN(price) || price < 0) return { ok: false, error: "Precio inválido." }
 
   const slug = await uniqueSlug(name)
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   const { data: product, error: prodErr } = await supabase
     .from("products")
@@ -141,7 +142,7 @@ export async function updateProduct(
   if (!name) return { ok: false, error: "El nombre es obligatorio." }
   if (isNaN(price) || price < 0) return { ok: false, error: "Precio inválido." }
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   const { data: existing } = await supabase
     .from("products")
@@ -196,7 +197,7 @@ export async function deleteProduct(
   const id = String(formData.get("id") || "")
   if (!id) return { ok: false, error: "ID de producto faltante." }
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   // Fetch image URLs before deleting (to clean up storage)
   const { data: imgs } = await supabase

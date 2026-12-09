@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
+import { requireAdmin } from "@/lib/supabase/admin"
 import { slugify } from "@/lib/format"
 
 export type ActionResult =
@@ -46,7 +47,7 @@ export async function createCategory(
   if (!name) return { ok: false, error: "El nombre es obligatorio." }
 
   const slug = await uniqueSlug(name)
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   const { error } = await supabase.from("categories").insert({
     name,
@@ -80,7 +81,7 @@ export async function updateCategory(
 
   if (!name) return { ok: false, error: "El nombre es obligatorio." }
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   const { data: existing } = await supabase
     .from("categories")
@@ -112,7 +113,7 @@ export async function deleteCategory(
   const id = String(formData.get("id") || "")
   if (!id) return { ok: false, error: "ID de categoría faltante." }
 
-  const supabase = await createClient()
+  const supabase = await requireAdmin()
 
   // Check if category has products
   const { count } = await supabase

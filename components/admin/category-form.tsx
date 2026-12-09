@@ -31,7 +31,7 @@ export function CategoryForm({ mode, category }: CategoryFormProps) {
   const [slugEdited, setSlugEdited] = useState(false)
   const [isActive, setIsActive] = useState(category?.is_active ?? true)
   const [imageUrl, setImageUrl] = useState(category?.image_url ?? "")
-  const [error, setError] = useState<string | null>(null)
+
 
   function handleNameChange(e: ChangeEvent<HTMLInputElement>) {
     const val = e.target.value
@@ -46,36 +46,29 @@ export function CategoryForm({ mode, category }: CategoryFormProps) {
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setError(null)
+   
     const fd = new FormData(e.currentTarget)
     fd.set("is_active", isActive ? "on" : "off")
     formAction(fd)
   }
 
-  useEffect(() => {
-    if (!serverResult) return
-    if (serverResult.ok) {
-      if (mode === "create") {
-        // redirect() already handled
-      } else {
-        router.refresh()
-      }
-    } else {
-      setError(serverResult.error)
-    }
-  }, [serverResult, mode, router])
+ useEffect(() => {
+  if (serverResult?.ok && mode === "edit") {
+    router.refresh()
+  }
+}, [serverResult, mode, router])
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleteResult, deleteAction, deletePending] = useActionState(deleteCategory, null)
 
   useEffect(() => {
-    if (deleteResult?.ok) {
-      router.push("/admin/categorias")
-    } else if (deleteResult && !deleteResult.ok) {
-      setError(deleteResult.error)
-      setShowDeleteConfirm(false)
-    }
-  }, [deleteResult, router])
+  if (deleteResult?.ok) {
+    router.push("/admin/categorias")
+  }
+}, [deleteResult, router])
+const error =
+  (serverResult && !serverResult.ok ? serverResult.error : null) ??
+  (deleteResult && !deleteResult.ok ? deleteResult.error : null)
 
   return (
     <>

@@ -34,7 +34,7 @@ export function ProductForm({ mode, product, images = [], categories }: ProductF
   const [slugEdited, setSlugEdited] = useState(false)
   const [isFeatured, setIsFeatured] = useState(product?.is_featured ?? false)
   const [isBestseller, setIsBestseller] = useState(product?.is_bestseller ?? false)
-  const [error, setError] = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
   const [managedImages, setManagedImages] = useState<ManagedImage[]>(() =>
     images.map((img, i) => ({
@@ -73,7 +73,7 @@ export function ProductForm({ mode, product, images = [], categories }: ProductF
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setError(null)
+    setUploadError(null)
 
     try {
       const newFiles = managedImages.filter((img) => img.file)
@@ -109,34 +109,26 @@ export function ProductForm({ mode, product, images = [], categories }: ProductF
         removedStorageUrls.current = []
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al subir imágenes.")
+     setUploadError(
+  err instanceof Error ? err.message : "Error al subir imágenes."
+)
     }
   }
 
   useEffect(() => {
-    if (!serverResult) return
-    if (serverResult.ok) {
-      if (mode === "create") {
-        // redirect() already handled
-      } else {
-        router.refresh()
-      }
-    } else {
-      setError(serverResult.error)
-    }
-  }, [serverResult, mode, router])
+  if (serverResult?.ok && mode === "edit") {
+    router.refresh()
+  }
+}, [serverResult, mode, router])
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleteResult, deleteAction, deletePending] = useActionState(deleteProduct, null)
 
   useEffect(() => {
-    if (deleteResult?.ok) {
-      router.push("/admin/productos")
-    } else if (deleteResult && !deleteResult.ok) {
-      setError(deleteResult.error)
-      setShowDeleteConfirm(false)
-    }
-  }, [deleteResult, router])
+  if (deleteResult?.ok) {
+    router.push("/admin/productos")
+  }
+}, [deleteResult, router])
 
   const [uploading, setUploading] = useState(false)
   const hasNewFiles = managedImages.some((img) => img.file)
@@ -148,6 +140,10 @@ export function ProductForm({ mode, product, images = [], categories }: ProductF
   }
 
   const saving = isPending || uploading
+  const error =
+  uploadError ??
+  (serverResult && !serverResult.ok ? serverResult.error : null) ??
+  (deleteResult && !deleteResult.ok ? deleteResult.error : null)
 
   return (
     <>

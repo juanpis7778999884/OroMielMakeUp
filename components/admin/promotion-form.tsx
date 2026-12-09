@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useActionState, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -34,7 +34,7 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
   const [startsAt, setStartsAt] = useState(promotion?.starts_at?.slice(0, 10) ?? "")
   const [endsAt, setEndsAt] = useState(promotion?.ends_at?.slice(0, 10) ?? "")
   const [isActive, setIsActive] = useState(promotion?.is_active ?? true)
-  const [error, setError] = useState<string | null>(null)
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
   const [managedImages, setManagedImages] = useState<ManagedImage[]>(() =>
     promotion?.banner_url
@@ -61,7 +61,7 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
 
  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
   e.preventDefault()
-  setError(null)
+  setUploadError(null)
 
   const form = e.currentTarget // capturar la referencia ANTES del await
 
@@ -83,34 +83,20 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
       removedStorageUrl.current = null
     }
   } catch (err) {
-    console.error("Error al guardar promoción:", err)
-    setError(err instanceof Error ? err.message : "Error al subir la imagen.")
+    console.error("Error al guardar promociÃ³n:", err)
+    setUploadError(err instanceof Error ? err.message : "Error al subir la imagen.")
   }
 }
 
   useEffect(() => {
-    if (!serverResult) return
-    if (serverResult.ok) {
-      if (mode === "create") {
-        // redirect() already handled
-      } else {
-        router.refresh()
-      }
-    } else {
-      setError(serverResult.error)
-    }
+    if (serverResult?.ok && mode === "edit") router.refresh()
   }, [serverResult, mode, router])
 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deleteResult, deleteAction, deletePending] = useActionState(deletePromotion, null)
 
   useEffect(() => {
-    if (deleteResult?.ok) {
-      router.push("/admin/promociones")
-    } else if (deleteResult && !deleteResult.ok) {
-      setError(deleteResult.error)
-      setShowDeleteConfirm(false)
-    }
+    if (deleteResult?.ok) router.push("/admin/promociones")
   }, [deleteResult, router])
 
   const [uploading, setUploading] = useState(false)
@@ -121,6 +107,11 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
     await handleSubmit(e)
     setUploading(false)
   }
+
+  const error =
+    uploadError ??
+    (serverResult && !serverResult.ok ? serverResult.error : null) ??
+    (deleteResult && !deleteResult.ok ? deleteResult.error : null)
 
   const saving = isPending || uploading
 
@@ -138,18 +129,18 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
         <div className="grid gap-8 lg:grid-cols-[1fr_300px]">
           <div className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="title" className={fieldLabel}>Título *</Label>
+              <Label htmlFor="title" className={fieldLabel}>TÃ­tulo *</Label>
               <input id="title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} required className={inputClass} placeholder="Ej: Summer Sale 2026" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="subtitle" className={fieldLabel}>Subtítulo</Label>
+              <Label htmlFor="subtitle" className={fieldLabel}>SubtÃ­tulo</Label>
               <input id="subtitle" name="subtitle" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className={inputClass} placeholder="Ej: Hasta 50% de descuento" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description" className={fieldLabel}>Descripción</Label>
-              <textarea id="description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={textareaClass} placeholder="Describe la promoción..." />
+              <Label htmlFor="description" className={fieldLabel}>DescripciÃ³n</Label>
+              <textarea id="description" name="description" value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={textareaClass} placeholder="Describe la promociÃ³n..." />
             </div>
           </div>
 
@@ -191,7 +182,7 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
         <div className="flex flex-col gap-3 border-t border-border/30 pt-6 sm:flex-row sm:justify-between">
           {mode === "edit" && promotion ? (
             <Button type="button" variant="destructive" onClick={() => setShowDeleteConfirm(true)}>
-              Eliminar promoción
+              Eliminar promociÃ³n
             </Button>
           ) : <div />}
 
@@ -205,7 +196,7 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
                   <Loader2 className="size-4 animate-spin" />
                   {uploading ? "Subiendo imagen..." : "Guardando..."}
                 </>
-              ) : mode === "create" ? "Crear promoción" : "Guardar cambios"}
+              ) : mode === "create" ? "Crear promociÃ³n" : "Guardar cambios"}
             </Button>
           </div>
         </div>
@@ -215,10 +206,10 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
           <div role="dialog" aria-modal="true" className="mx-4 w-full max-w-sm bg-popover p-6 shadow-lg" aria-labelledby="delete-promotion-title" aria-describedby="delete-promotion-desc">
             <h3 id="delete-promotion-title" className="font-serif text-base font-normal text-foreground">
-              ¿Eliminar promoción?
+              Â¿Eliminar promociÃ³n?
             </h3>
             <p id="delete-promotion-desc" className="mt-3 text-[0.82rem] font-light leading-relaxed text-muted-foreground">
-              Esta acción no se puede deshacer. La promoción &ldquo;{promotion?.title}&rdquo; será eliminada permanentemente.
+              Esta acciÃ³n no se puede deshacer. La promociÃ³n &ldquo;{promotion?.title}&rdquo; serÃ¡ eliminada permanentemente.
             </p>
             <div className="mt-6 flex justify-end gap-3">
               <Button variant="outline" onClick={() => setShowDeleteConfirm(false)} className="rounded-full border-border/50 px-5 text-[0.78rem] font-light tracking-[0.1em] uppercase">
@@ -237,3 +228,4 @@ export function PromotionForm({ mode, promotion }: PromotionFormProps) {
     </>
   )
 }
+

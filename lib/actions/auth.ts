@@ -36,6 +36,11 @@ const { data, error } = await supabase.auth.signInWithPassword({
     }
   }
 
+  if (!process.env.ADMIN_USER_ID || data.user?.id !== process.env.ADMIN_USER_ID) {
+    await supabase.auth.signOut()
+    return { ok: false, error: "Esta cuenta no tiene permisos de administración." }
+  }
+
   redirect("/admin")
 }
 
