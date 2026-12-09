@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
 const PAGE_SIZE = 12
 
 const SORT_OPTIONS = [
-  { value: "recientes", label: "Más recientes" },
+  { value: "recientes", label: "MÃ¡s recientes" },
   { value: "precio-asc", label: "Menor precio" },
   { value: "precio-desc", label: "Mayor precio" },
   { value: "nombre", label: "A - Z" },
@@ -29,7 +29,7 @@ type Props = {
   whatsapp?: string | null
 }
 
-export function CatalogBrowser({
+function CatalogBrowserContent({
   initialProducts,
   categories,
   initialTotal,
@@ -68,6 +68,12 @@ export function CatalogBrowser({
 
   const [searchInput, setSearchInput] = useState(activeSearch)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null)
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    }
+  }, [])
 
   function handleSearchInput(value: string) {
     setSearchInput(value)
@@ -110,11 +116,7 @@ export function CatalogBrowser({
     }
   }
 
-  useEffect(() => {
-    setProducts(initialProducts)
-    setTotal(initialTotal)
-    setOffset(initialProducts.length)
-  }, [initialProducts, initialTotal])
+
 
   const hasActiveFilters =
     activeCategory !== "todos" || activeSearch || activeSort !== "recientes"
@@ -131,7 +133,7 @@ export function CatalogBrowser({
             className="mb-4 flex items-center gap-3"
           >
             <span className="h-px w-8 bg-gold/60" />
-            <span className="eyebrow">Catálogo</span>
+            <span className="eyebrow">CatÃ¡logo</span>
           </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 12 }}
@@ -274,8 +276,8 @@ export function CatalogBrowser({
           </h3>
           <p className="mt-1.5 max-w-xs text-center text-[0.82rem] font-light leading-relaxed text-muted-foreground">
             {hasActiveFilters
-              ? "Prueba cambiando los filtros o la búsqueda."
-              : "Aún no hay productos disponibles en el catálogo."}
+              ? "Prueba cambiando los filtros o la bÃºsqueda."
+              : "AÃºn no hay productos disponibles en el catÃ¡logo."}
           </p>
           {hasActiveFilters && (
             <button
@@ -307,12 +309,12 @@ export function CatalogBrowser({
                 Cargando...
               </>
             ) : (
-              `Cargar más (${products.length} de ${total})`
+              `Cargar mÃ¡s (${products.length} de ${total})`
             )}
           </Button>
           {loadError && (
             <p className="text-[0.78rem] font-light text-destructive">
-              Error al cargar más productos. Intenta de nuevo.
+              Error al cargar mÃ¡s productos. Intenta de nuevo.
             </p>
           )}
         </div>
@@ -326,4 +328,15 @@ export function CatalogBrowser({
       )}
     </div>
   )
+}
+
+export function CatalogBrowser(props: Props) {
+  const instanceKey = [
+    props.initialCategory ?? "todos",
+    props.initialSearch ?? "",
+    props.initialSort ?? "recientes",
+    props.initialProducts.map((product) => product.id).join(","),
+  ].join("|")
+
+  return <CatalogBrowserContent key={instanceKey} {...props} />
 }

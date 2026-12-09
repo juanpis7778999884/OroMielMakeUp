@@ -293,7 +293,7 @@ function StatCard({
 }: {
   title: string
   value: number
-  icon: React.ComponentType<{ className?: string }>
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
   href: string
   description: string
 }) {
@@ -328,7 +328,7 @@ function InsightCard({
 }: {
   title: string
   value: number
-  icon: React.ComponentType<{ className?: string }>
+ icon: React.ComponentType<React.SVGProps<SVGSVGElement>> 
   color: string
   bgColor: string
   href?: string
@@ -365,7 +365,7 @@ function QuickAction({
   label,
 }: {
   href: string
-  icon: React.ComponentType<{ className?: string }>
+ icon: React.ComponentType<React.SVGProps<SVGSVGElement>>
   label: string
 }) {
   return (

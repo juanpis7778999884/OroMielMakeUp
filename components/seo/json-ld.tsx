@@ -1,4 +1,4 @@
-import type { Settings } from "@/lib/types"
+﻿import type { Settings } from "@/lib/types"
 
 const SITE_URL = "https://oromielmakeup.com"
 
@@ -9,7 +9,7 @@ export function OrganizationJsonLd({ settings }: { settings?: Settings | null })
     name: "Oromiel Makeup",
     description:
       settings?.hero_title ||
-      "Tu nuevo lugar favorito para realzar tu belleza y cuidar tu piel en El Carmen de Chucurí, Santander.",
+      "Tu nuevo lugar favorito para realzar tu belleza y cuidar tu piel en El Carmen de ChucurÃ­, Santander.",
     url: SITE_URL,
     logo: settings?.logo_url || `${SITE_URL}/images/oromiel-logo.png`,
     image: settings?.hero_image_url || `${SITE_URL}/images/hero-makeup.png`,
@@ -17,7 +17,7 @@ export function OrganizationJsonLd({ settings }: { settings?: Settings | null })
       ? {
           "@type": "PostalAddress",
           streetAddress: settings.address,
-          addressLocality: "El Carmen de Chucurí",
+          addressLocality: "El Carmen de ChucurÃ­",
           addressRegion: "Santander",
           addressCountry: "CO",
         }
@@ -85,8 +85,7 @@ export function WebsiteJsonLd() {
 
 export function ProductJsonLd({
   product,
-  whatsapp,
-}: {
+  }: {
   product: {
     name: string
     description: string | null
@@ -123,9 +122,6 @@ export function ProductJsonLd({
       url: `${SITE_URL}/producto/${product.slug}`,
       priceCurrency: "COP",
       price: product.price,
-      priceValidUntil: new Date(
-        Date.now() + 30 * 24 * 60 * 60 * 1000,
-      ).toISOString().split("T")[0],
       availability,
       seller: {
         "@type": "Organization",
@@ -178,8 +174,8 @@ export function LocalBusinessJsonLd({
     image: settings?.logo_url || `${SITE_URL}/images/oromiel-logo.png`,
     address: {
       "@type": "PostalAddress",
-      streetAddress: settings?.address || "El Carmen de Chucurí",
-      addressLocality: "El Carmen de Chucurí",
+      streetAddress: settings?.address || "El Carmen de ChucurÃ­",
+      addressLocality: "El Carmen de ChucurÃ­",
       addressRegion: "Santander",
       addressCountry: "CO",
     },
@@ -200,3 +196,4 @@ export function LocalBusinessJsonLd({
     />
   )
 }
+
