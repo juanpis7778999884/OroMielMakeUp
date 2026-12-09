@@ -20,7 +20,7 @@ Esta rama protege el panel de OroMielMakeUp con dos controles complementarios:
 No uses User Metadata para este rol: un usuario puede actualizar su propio User Metadata.
 4. Configura `ADMIN_USER_ID` con exactamente el mismo UUID en el entorno local y en el proveedor de despliegue.
 5. Configura `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` usando los valores del proyecto Supabase.
-6. Aplica la migración `20261209000000_single_admin_policies.sql` en un entorno de pruebas primero.
+6. Aplica, en este orden y primero en un entorno de pruebas, las migraciones `20261209000000_single_admin_policies.sql`, `20261209001000_single_admin_storage_policies.sql` y `20261209002000_harden_metrics_rpc.sql`.
 7. Cierra sesión y vuelve a iniciar sesión para obtener un JWT actualizado con el App Metadata nuevo.
 8. Comprueba que la cuenta autorizada puede administrar el catálogo y que cualquier otra cuenta autenticada recibe acceso denegado.
 
