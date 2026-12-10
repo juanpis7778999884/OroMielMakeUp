@@ -34,6 +34,7 @@ export type Product = {
   status: ProductStatus;
   is_featured: boolean;
   is_bestseller: boolean;
+  is_draft?: boolean;
   views: number;
   whatsapp_clicks: number;
   created_at: string;

@@ -1,6 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
-import { Plus, Pencil, Package } from "lucide-react"
+import { Plus, Pencil, Package, Upload, FileClock } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
 import { Button } from "@/components/ui/button"
@@ -24,19 +24,31 @@ export default async function AdminProductsPage() {
     .select("*, category:categories(name), product_images(url, sort_order)")
     .order("created_at", { ascending: false })
 
+  const draftCount = products?.filter((p) => p.is_draft).length ?? 0
+
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl font-light text-foreground">Productos</h1>
           <p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">
             {products?.length ?? 0} productos en total
           </p>
         </div>
-        <Button render={<Link href="/admin/productos/nuevo" />}>
-          <Plus className="size-4" strokeWidth={1.5} />
-          Nuevo producto
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" render={<Link href="/admin/productos/borradores" />}>
+            <FileClock className="size-4" strokeWidth={1.5} />
+            Borradores{draftCount ? ` (${draftCount})` : ""}
+          </Button>
+          <Button variant="outline" render={<Link href="/admin/productos/importar" />}>
+            <Upload className="size-4" strokeWidth={1.5} />
+            Importar fotos
+          </Button>
+          <Button render={<Link href="/admin/productos/nuevo" />}>
+            <Plus className="size-4" strokeWidth={1.5} />
+            Nuevo producto
+          </Button>
+        </div>
       </div>
 
       {!products?.length ? (
@@ -141,6 +153,11 @@ export default async function AdminProductsPage() {
                                 ? "Oferta"
                                 : "Agotado"}
                         </Badge>
+                        {product.is_draft && (
+                          <Badge variant="outline" className="border-amber-500/50 text-amber-700">
+                            Borrador
+                          </Badge>
+                        )}
                         {product.is_featured && (
                           <Badge variant="outline" className="border-foreground/30 text-foreground">
                             Dest.

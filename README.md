@@ -32,3 +32,13 @@ insert into public.admins (user_id)
 
 Vercel, con las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 El gestor de paquetes es **pnpm** (`pnpm-lock.yaml`).
+
+## Importar fotos en masa
+
+En el panel: **Productos > Importar fotos**. Una foto = un producto en borrador (oculto en la tienda).
+Luego **Productos > Borradores** para poner el precio y publicar.
+
+- Ejecuta `supabase/migrations/20250105000000_product_drafts.sql` (agrega la columna `is_draft`).
+- Para que la IA ponga nombre, descripción y categoría, agrega en Vercel la variable
+  `ANTHROPIC_API_KEY` (consola de Anthropic) y vuelve a desplegar. Opcional: `ANTHROPIC_MODEL`.
+  Sin la clave, el nombre sale del nombre del archivo.
