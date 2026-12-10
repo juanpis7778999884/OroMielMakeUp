@@ -2,6 +2,11 @@ import type { Settings } from "@/lib/types"
 
 const SITE_URL = "https://oromielmakeup.com"
 
+/** Fecha (YYYY-MM-DD) 30 días a partir de hoy, para `priceValidUntil`. */
+function priceValidUntil(): string {
+  return new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
+}
+
 export function OrganizationJsonLd({ settings }: { settings?: Settings | null }) {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -123,9 +128,7 @@ export function ProductJsonLd({
       url: `${SITE_URL}/producto/${product.slug}`,
       priceCurrency: "COP",
       price: product.price,
-      priceValidUntil: new Date(
-        Date.now() + 30 * 24 * 60 * 60 * 1000,
-      ).toISOString().split("T")[0],
+      priceValidUntil: priceValidUntil(),
       availability,
       seller: {
         "@type": "Organization",

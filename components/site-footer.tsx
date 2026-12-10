@@ -148,6 +148,14 @@ export function SiteFooter({ settings }: { settings?: Settings | null }) {
       <div className="relative z-10 border-t border-espresso-foreground/12">
         <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-3 px-5 py-7 text-[0.66rem] font-light tracking-[0.08em] text-espresso-foreground/45 sm:flex-row sm:px-8 lg:px-14">
           <p>&copy; {new Date().getFullYear()} Oromiel Makeup. Todos los derechos reservados.</p>
+          <nav aria-label="Legal" className="flex items-center gap-5">
+            <Link href="/privacidad" className="transition-colors duration-300 hover:text-espresso-foreground">
+              Privacidad
+            </Link>
+            <Link href="/terminos" className="transition-colors duration-300 hover:text-espresso-foreground">
+              Términos
+            </Link>
+          </nav>
           <p>El Carmen de Chucurí, Santander</p>
         </div>
       </div>

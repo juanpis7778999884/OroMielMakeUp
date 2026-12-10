@@ -1,11 +1,10 @@
 "use client"
 
-import { useActionState, useEffect, useState } from "react"
+import { useActionState, useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import type { Settings } from "@/lib/types"
-import type { ActionResult } from "@/lib/actions/settings"
 import { updateSettings } from "@/lib/actions/settings"
 import { getSafeMapSrc } from "@/lib/map-embed"
 import { inputClass, textareaClass, fieldLabel, fieldHint } from "@/lib/admin-styles"

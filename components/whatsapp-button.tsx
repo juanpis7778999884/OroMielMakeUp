@@ -2,7 +2,6 @@
 
 import { MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { buildProductWhatsAppUrl } from "@/lib/whatsapp"
 
 type Props = {
   url: string
