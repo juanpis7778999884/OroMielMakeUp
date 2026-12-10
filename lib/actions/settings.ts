@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
+import { getSafeMapSrc } from "@/lib/map-embed"
 
 export type ActionResult =
   | { ok: true; message: string }
@@ -20,7 +21,14 @@ export async function updateSettings(
   const hero_title = String(formData.get("hero_title") || "").trim() || null
   const hero_subtitle = String(formData.get("hero_subtitle") || "").trim() || null
   const hero_image_url = String(formData.get("hero_image_url") || "").trim() || null
-  const map_embed = String(formData.get("map_embed") || "").trim() || null
+  const mapRaw = String(formData.get("map_embed") || "").trim()
+  const map_embed = mapRaw ? getSafeMapSrc(mapRaw) : null
+  if (mapRaw && !map_embed) {
+    return {
+      ok: false,
+      error: "La URL del mapa no es válida. Usa el enlace de incrustación de Google Maps (https://www.google.com/maps/embed...).",
+    }
+  }
   const primary_color = String(formData.get("primary_color") || "").trim() || null
 
   const supabase = await createClient()

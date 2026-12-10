@@ -13,6 +13,7 @@ import {
   BarChart3,
   Layers,
   Percent,
+  type LucideIcon,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
@@ -293,7 +294,7 @@ function StatCard({
 }: {
   title: string
   value: number
-  icon: React.ComponentType<{ className?: string }>
+  icon: LucideIcon
   href: string
   description: string
 }) {
@@ -328,7 +329,7 @@ function InsightCard({
 }: {
   title: string
   value: number
-  icon: React.ComponentType<{ className?: string }>
+  icon: LucideIcon
   color: string
   bgColor: string
   href?: string
@@ -365,7 +366,7 @@ function QuickAction({
   label,
 }: {
   href: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: LucideIcon
   label: string
 }) {
   return (

@@ -7,9 +7,11 @@ import { Button } from "@/components/ui/button"
 import { Reveal } from "@/components/reveal"
 import { whatsappUrl, instagramUrl, facebookUrl } from "@/lib/whatsapp"
 import type { Settings } from "@/lib/types"
+import { getSafeMapSrc } from "@/lib/map-embed"
 import { ease } from "@/lib/animation"
 
 export function ContactBody({ settings }: { settings?: Settings | null }) {
+  const mapSrc = getSafeMapSrc(settings?.map_embed)
   return (
     <section className="mx-auto max-w-[1600px] px-5 py-16 sm:px-8 sm:py-24 lg:px-14">
       <Reveal>
@@ -124,22 +126,15 @@ export function ContactBody({ settings }: { settings?: Settings | null }) {
         {/* Map */}
         <Reveal delay={0.1}>
           <div className="min-h-[320px] overflow-hidden border border-border/30 bg-secondary/40">
-            {settings?.map_embed ? (
-              settings.map_embed.startsWith("http") ? (
-                <iframe
-                  src={settings.map_embed}
-                  title="Ubicación de Oromiel Makeup"
-                  className="h-full min-h-[320px] w-full"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
-              ) : (
-                <div
-                  className="h-full min-h-[320px] w-full [&_iframe]:h-full [&_iframe]:min-h-[320px] [&_iframe]:w-full"
-                  dangerouslySetInnerHTML={{ __html: settings.map_embed }}
-                />
-              )
+            {mapSrc ? (
+              <iframe
+                src={mapSrc}
+                title="Ubicación de Oromiel Makeup"
+                className="h-full min-h-[320px] w-full"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
             ) : (
               <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-3 p-10 text-center">
                 <MapPin className="size-8 text-muted-foreground/30" strokeWidth={1} />
