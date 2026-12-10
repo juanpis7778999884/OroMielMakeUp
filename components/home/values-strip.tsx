@@ -10,36 +10,11 @@ const values = [
   { icon: Truck, title: "Entregas Locales", desc: "Coordina tu pedido fácilmente por WhatsApp." },
 ]
 
-const ribbon = [
-  "Maquillaje",
-  "Cuidado de la piel",
-  "Asesoría personalizada",
-  "Entregas locales",
-  "Belleza auténtica",
-  "Skincare",
-]
-
 export function ValuesStrip() {
   return (
     <>
-      {/* Bronze marquee ribbon */}
-      <div className="grain relative overflow-hidden bg-gold text-gold-foreground">
-        <div className="flex w-max animate-marquee whitespace-nowrap py-4 will-change-transform">
-          {[0, 1].map((dup) => (
-            <div key={dup} className="flex items-center" aria-hidden={dup === 1}>
-              {ribbon.map((word) => (
-                <span key={word} className="flex items-center">
-                  <span className="px-8 font-serif text-2xl font-light italic sm:text-3xl">{word}</span>
-                  <span className="text-gold-foreground/60">&#10022;</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* Values */}
-      <section className="border-b border-border/50 bg-secondary/40">
+      <section className="border-y border-border/50 bg-secondary/40">
         <div className="mx-auto grid max-w-[1600px] grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {values.map((v, i) => (
             <motion.div
