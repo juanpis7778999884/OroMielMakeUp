@@ -17,6 +17,7 @@ type Body = {
   stock?: number
   aiImage?: string
   skipAi?: boolean
+  categoryId?: string
 }
 
 function isProductImageUrl(value: string): boolean {
@@ -114,6 +115,11 @@ export async function POST(request: Request) {
         }
       }
     }
+  }
+
+  // Categoría elegida para todo el lote (se usa si la IA no puso ninguna)
+  if (!categoryId && body.categoryId && UUID_RE.test(body.categoryId)) {
+    if (categories.some((c) => c.id === body.categoryId)) categoryId = body.categoryId
   }
 
   // ── Producto en borrador ────────────────────────────────

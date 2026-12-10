@@ -1,13 +1,20 @@
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import { BulkImport } from "@/components/admin/bulk-import"
+import { createClient } from "@/lib/supabase/server"
+import { aiConfigured } from "@/lib/ai/describe-product"
 
 export const revalidate = 0
 // Las importaciones masivas pueden tardar: se permite más tiempo en el servidor.
 export const maxDuration = 60
 
-export default function ImportPage() {
-  const hasAi = Boolean(process.env.ANTHROPIC_API_KEY)
+export default async function ImportPage() {
+  const hasAi = aiConfigured()
+  const supabase = await createClient()
+  const { data: categories } = await supabase
+    .from("categories")
+    .select("id, name")
+    .order("name", { ascending: true })
 
   return (
     <div className="max-w-4xl">
@@ -23,7 +30,7 @@ export default function ImportPage() {
         Sube todas tus fotos de una vez. Cada foto crea un producto en <strong>borrador</strong> (no se ve en la
         tienda). Después solo escribes el precio de cada uno y lo publicas.
       </p>
-      <BulkImport hasAi={hasAi} />
+      <BulkImport hasAi={hasAi} categories={(categories ?? []) as { id: string; name: string }[]} />
     </div>
   )
 }

@@ -39,6 +39,8 @@ En el panel: **Productos > Importar fotos**. Una foto = un producto en borrador 
 Luego **Productos > Borradores** para poner el precio y publicar.
 
 - Ejecuta `supabase/migrations/20250105000000_product_drafts.sql` (agrega la columna `is_draft`).
-- Para que la IA ponga nombre, descripción y categoría, agrega en Vercel la variable
-  `ANTHROPIC_API_KEY` (consola de Anthropic) y vuelve a desplegar. Opcional: `ANTHROPIC_MODEL`.
-  Sin la clave, el nombre sale del nombre del archivo.
+- Para que la IA ponga nombre, descripción y categoría, agrega en Vercel UNA de estas variables
+  y vuelve a desplegar:
+  - `GEMINI_API_KEY` (Google AI Studio; tiene nivel gratis). Opcional: `GEMINI_MODEL`.
+  - `ANTHROPIC_API_KEY` (de pago). Opcional: `ANTHROPIC_MODEL`.
+  Si hay las dos, se usa Anthropic. Sin ninguna, el nombre sale del nombre del archivo.

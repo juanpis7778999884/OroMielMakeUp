@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Upload, Loader2, CheckCircle2, AlertTriangle, ImagePlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import { inputClass, fieldLabel, fieldHint } from "@/lib/admin-styles"
+import { inputClass, selectClass, fieldLabel, fieldHint } from "@/lib/admin-styles"
 import { resizeImage, blobToBase64 } from "@/lib/image-resize"
 import { uploadProductImage } from "@/lib/supabase/storage"
 
@@ -57,11 +57,18 @@ function writeHistory(set: Set<string>) {
   }
 }
 
-export function BulkImport({ hasAi }: { hasAi: boolean }) {
+export function BulkImport({
+  hasAi,
+  categories,
+}: {
+  hasAi: boolean
+  categories: { id: string; name: string }[]
+}) {
   const [items, setItems] = useState<Item[]>([])
   const [running, setRunning] = useState(false)
   const [useAi, setUseAi] = useState(hasAi)
   const [stock, setStock] = useState("5")
+  const [batchCategory, setBatchCategory] = useState("")
   const [skipImported, setSkipImported] = useState(true)
   const [skippedCount, setSkippedCount] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -104,7 +111,7 @@ export function BulkImport({ hasAi }: { hasAi: boolean }) {
     setSkippedCount((c) => c + skipped)
   }
 
-  async function processItem(item: Item, stockNum: number, withAi: boolean) {
+  async function processItem(item: Item, stockNum: number, withAi: boolean, categoryId: string) {
     patch(item.key, { status: "working", error: undefined })
     try {
       const aiImage = withAi
@@ -132,6 +139,7 @@ export function BulkImport({ hasAi }: { hasAi: boolean }) {
             imageUrl,
             fileName: item.file.name,
             stock: stockNum,
+            categoryId: categoryId || undefined,
             aiImage,
             // En el último intento se guarda sin IA para no perder la foto
             skipAi: attempt === MAX_ATTEMPTS,
@@ -178,7 +186,7 @@ export function BulkImport({ hasAi }: { hasAi: boolean }) {
       while (!stopRef.current) {
         const i = idx++
         if (i >= queue.length) break
-        await processItem(queue[i], stockNum, withAi)
+        await processItem(queue[i], stockNum, withAi, batchCategory)
       }
     }
     await Promise.all(Array.from({ length: CONCURRENCY }, worker))
@@ -200,8 +208,9 @@ export function BulkImport({ hasAi }: { hasAi: boolean }) {
         <div className="flex gap-3 border border-amber-500/30 bg-amber-500/5 p-4 text-[0.8rem] font-light text-foreground">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" strokeWidth={1.5} />
           <p>
-            La IA no está activada. Los nombres saldrán del nombre del archivo y la categoría quedará vacía.
-            Para activarla agrega la variable <code>ANTHROPIC_API_KEY</code> en Vercel y vuelve a desplegar.
+            La IA no está activada. Los nombres saldrán del nombre del archivo y la categoría será la del lote.
+            Para activarla agrega <code>GEMINI_API_KEY</code> (tiene nivel gratis) o <code>ANTHROPIC_API_KEY</code> en
+            Vercel y vuelve a desplegar.
           </p>
         </div>
       )}
@@ -219,6 +228,26 @@ export function BulkImport({ hasAi }: { hasAi: boolean }) {
             className={inputClass}
           />
           <p className={fieldHint}>Mínimo 1 para que se vea en la tienda. Puedes cambiarlo por producto después.</p>
+        </div>
+        <div className="space-y-2 sm:col-span-3 sm:max-w-sm">
+          <Label htmlFor="batch-category" className={fieldLabel}>Categoría de este lote (opcional)</Label>
+          <select
+            id="batch-category"
+            value={batchCategory}
+            onChange={(e) => setBatchCategory(e.target.value)}
+            disabled={running}
+            className={selectClass}
+          >
+            <option value="">Sin categoría fija</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <p className={fieldHint}>
+            Útil si subes por tandas (todos los labiales juntos, por ejemplo) y no usas IA. Si la IA propone una categoría, esa tiene prioridad.
+          </p>
         </div>
         <label className="flex cursor-pointer items-start gap-3 pt-7 text-[0.82rem] font-light text-foreground">
           <input
