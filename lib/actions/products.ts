@@ -233,3 +233,32 @@ export async function deleteProduct(
   revalidatePath("/")
   redirect("/admin/productos")
 }
+
+// ── Quick publish (precio + stock desde /admin/productos/precios) ──
+
+export async function publishProduct(
+  id: string,
+  price: number,
+  stock: number,
+): Promise<ActionResult> {
+  if (!id) return { ok: false, error: "ID de producto faltante." }
+  if (!Number.isFinite(price) || price <= 0) return { ok: false, error: "Escribe un precio mayor a 0." }
+  if (!Number.isInteger(stock) || stock < 0) return { ok: false, error: "Cantidad inválida." }
+
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from("products")
+    .update({ price, stock })
+    .eq("id", id)
+    .select("slug")
+    .single()
+
+  if (error || !data) return { ok: false, error: error?.message || "No se pudo guardar." }
+
+  revalidatePath("/admin/productos")
+  revalidatePath("/admin/productos/precios")
+  revalidatePath("/catalogo")
+  revalidatePath(`/producto/${data.slug}`)
+  revalidatePath("/")
+  return { ok: true }
+}

@@ -33,10 +33,15 @@ export default async function AdminProductsPage() {
             {products?.length ?? 0} productos en total
           </p>
         </div>
-        <Button render={<Link href="/admin/productos/nuevo" />}>
-          <Plus className="size-4" strokeWidth={1.5} />
-          Nuevo producto
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" render={<Link href="/admin/productos/precios" />}>
+            Precios rápidos
+          </Button>
+          <Button render={<Link href="/admin/productos/nuevo" />}>
+            <Plus className="size-4" strokeWidth={1.5} />
+            Nuevo producto
+          </Button>
+        </div>
       </div>
 
       {!products?.length ? (
