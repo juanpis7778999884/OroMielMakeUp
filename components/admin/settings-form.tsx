@@ -1,12 +1,12 @@
 "use client"
 
-import { useActionState, useEffect, useState } from "react"
+import { useActionState, useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import type { Settings } from "@/lib/types"
-import type { ActionResult } from "@/lib/actions/settings"
 import { updateSettings } from "@/lib/actions/settings"
+import { getSafeMapSrc } from "@/lib/map-embed"
 import { inputClass, textareaClass, fieldLabel, fieldHint } from "@/lib/admin-styles"
 
 type SettingsFormProps = {
@@ -56,6 +56,7 @@ export function SettingsForm({ settings }: SettingsFormProps) {
   const [heroSubtitle, setHeroSubtitle] = useState(settings.hero_subtitle ?? "")
   const [heroImageUrl, setHeroImageUrl] = useState(settings.hero_image_url ?? "")
   const [mapEmbed, setMapEmbed] = useState(settings.map_embed ?? "")
+  const mapPreviewSrc = getSafeMapSrc(mapEmbed)
   const [primaryColor, setPrimaryColor] = useState(settings.primary_color ?? "")
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -148,7 +149,11 @@ export function SettingsForm({ settings }: SettingsFormProps) {
             <textarea id="map_embed" name="map_embed" value={mapEmbed} onChange={(e) => setMapEmbed(e.target.value)} rows={3} className={textareaClass} placeholder="https://www.google.com/maps/embed?..." />
             <p className={fieldHint}>Pega la URL de incrustación de Google Maps (la que empieza con https://www.google.com/maps/embed). Se muestra en la página de contacto.</p>
             {mapEmbed && (
-              <div className="mt-2 overflow-hidden border border-border/30" dangerouslySetInnerHTML={{ __html: mapEmbed }} />
+              mapPreviewSrc ? (
+                <iframe src={mapPreviewSrc} title="Vista previa del mapa" className="mt-2 h-64 w-full border border-border/30" loading="lazy" />
+              ) : (
+                <p className="mt-2 text-[0.78rem] font-light text-destructive">Esa URL no es válida. Usa el enlace de incrustación de Google Maps (https://www.google.com/maps/embed...).</p>
+              )
             )}
           </div>
         </section>
