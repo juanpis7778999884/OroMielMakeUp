@@ -1,0 +1,81 @@
+import { NextResponse } from "next/server"
+import { createClient } from "@/lib/supabase/server"
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const PHONE_RE = /^[+\d\s().-]{10,20}$/
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json()
+    const {
+      customerName, customerPhone, deliveryMethod, department, city,
+      neighborhood, address, reference, notes, items,
+    } = body ?? {}
+
+    if (
+      typeof customerName !== "string" || customerName.trim().length < 3 ||
+      typeof customerPhone !== "string" || !PHONE_RE.test(customerPhone) ||
+      !Array.isArray(items) || items.length < 1 || items.length > 30 ||
+      !["local", "national"].includes(deliveryMethod) ||
+      typeof department !== "string" || typeof city !== "string" ||
+      typeof address !== "string"
+    ) {
+      return NextResponse.json({ error: "Revisa los datos del formulario." }, { status: 400 })
+    }
+
+    const cleanItems = items.map((item: { productId?: string; quantity?: number }) => ({
+      product_id: item.productId,
+      quantity: item.quantity,
+    }))
+    if (cleanItems.some((item: { product_id?: string; quantity?: number }) =>
+      typeof item.product_id !== "string" || !UUID_RE.test(item.product_id) ||
+      !Number.isInteger(item.quantity) || (item.quantity ?? 0) < 1 || (item.quantity ?? 0) > 99
+    )) {
+      return NextResponse.json({ error: "Hay productos o cantidades inválidas en el carrito." }, { status: 400 })
+    }
+
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc("create_customer_order", {
+      p_customer_name: customerName.trim(),
+      p_customer_phone: customerPhone.trim(),
+      p_delivery_method: deliveryMethod,
+      p_department: department.trim(),
+      p_city: city.trim(),
+      p_neighborhood: typeof neighborhood === "string" ? neighborhood.trim() : "",
+      p_address: address.trim(),
+      p_reference: typeof reference === "string" ? reference.trim() : "",
+      p_notes: typeof notes === "string" ? notes.trim() : "",
+      p_items: cleanItems,
+    } as never)
+
+    if (error || !data) {
+      return NextResponse.json({ error: error?.message ?? "No se pudo registrar el pedido." }, { status: 400 })
+    }
+    return NextResponse.json({ ok: true, order: data })
+  } catch {
+    return NextResponse.json({ error: "No se pudo procesar el pedido. Inténtalo de nuevo." }, { status: 500 })
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return NextResponse.json({ error: "No autorizado." }, { status: 401 })
+
+    const body = await request.json()
+    if (typeof body?.orderId !== "string" || !UUID_RE.test(body.orderId) ||
+        typeof body?.status !== "string") {
+      return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 })
+    }
+
+    const { error } = await supabase.rpc("admin_update_order_status", {
+      p_order_id: body.orderId,
+      p_status: body.status,
+    } as never)
+    if (error) return NextResponse.json({ error: error.message }, { status: 403 })
+    return NextResponse.json({ ok: true })
+  } catch {
+    return NextResponse.json({ error: "No se pudo actualizar el pedido." }, { status: 500 })
+  }
+}
