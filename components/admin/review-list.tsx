@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Check, Search, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { reviewProduct } from "@/lib/actions/products"
+import { formatPrice } from "@/lib/format"
 import { inputClass, selectClass, fieldHint } from "@/lib/admin-styles"
 import { cn } from "@/lib/utils"
 
@@ -15,6 +16,8 @@ export type ReviewProduct = {
   name: string
   brand: string | null
   categoryId: string | null
+  price: number
+  stock: number
   revisado: boolean
   image: string | null
 }
@@ -231,12 +234,20 @@ function ReviewCard({
   onZoom: () => void
 }) {
   const [name, setName] = useState(product.name)
+  const [price, setPrice] = useState(product.price > 0 ? String(product.price) : "")
+  const [stock, setStock] = useState(String(product.stock))
   const [error, setError] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
   const [isPending, startTransition] = useTransition()
 
   function guardar(
-    cambios: { name?: string; categoryId?: string | null; revisado?: boolean },
+    cambios: {
+      name?: string
+      categoryId?: string | null
+      price?: number
+      stock?: number
+      revisado?: boolean
+    },
     alTerminar?: () => void,
   ) {
     setError(null)
@@ -249,6 +260,8 @@ function ReviewCard({
       onChange({
         ...(cambios.name !== undefined ? { name: cambios.name.trim() } : {}),
         ...(cambios.categoryId !== undefined ? { categoryId: cambios.categoryId } : {}),
+        ...(cambios.price !== undefined ? { price: cambios.price } : {}),
+        ...(cambios.stock !== undefined ? { stock: cambios.stock } : {}),
         ...(cambios.revisado !== undefined ? { revisado: cambios.revisado } : {}),
       })
       setGuardado(true)
@@ -258,6 +271,31 @@ function ReviewCard({
   }
 
   const nombreCambio = name.trim() !== product.name
+  const priceNum = Number(price.replace(/[^\d]/g, ""))
+  const stockNum = parseInt(stock, 10)
+  const precioCambio = priceNum !== product.price
+  const stockCambio = !isNaN(stockNum) && stockNum !== product.stock
+
+  // Todo lo que cambió, para guardarlo junto con "Revisado"
+  function cambiosPendientes() {
+    return {
+      name,
+      ...(precioCambio ? { price: priceNum } : {}),
+      ...(stockCambio ? { stock: stockNum } : {}),
+      revisado: true,
+    }
+  }
+
+  function teclaEnter(e: React.KeyboardEvent) {
+    if (e.key !== "Enter") return
+    e.preventDefault()
+    if (!name.trim()) return
+    if (isNaN(stockNum) || stockNum < 0) {
+      setError("Cantidad inválida.")
+      return
+    }
+    guardar(cambiosPendientes(), onDone)
+  }
 
   return (
     <div
@@ -306,13 +344,7 @@ function ReviewCard({
             onBlur={() => {
               if (nombreCambio && name.trim()) guardar({ name })
             }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault()
-                if (!name.trim()) return
-                guardar({ name, revisado: true }, onDone)
-              }
-            }}
+            onKeyDown={teclaEnter}
           />
         </label>
 
@@ -331,6 +363,41 @@ function ReviewCard({
             ))}
           </select>
         </label>
+
+        <div className="flex gap-2">
+          <label className="min-w-0 flex-1">
+            <span className={fieldHint}>
+              Precio {priceNum > 0 ? `(${formatPrice(priceNum)})` : ""}
+            </span>
+            <input
+              id={`price-${product.id}`}
+              className={inputClass}
+              inputMode="numeric"
+              placeholder="25000"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              onBlur={() => {
+                if (precioCambio) guardar({ price: priceNum })
+              }}
+              onKeyDown={teclaEnter}
+            />
+          </label>
+          <label className="w-24">
+            <span className={fieldHint}>Cantidad</span>
+            <input
+              className={inputClass}
+              type="number"
+              min={0}
+              step={1}
+              value={stock}
+              onChange={(e) => setStock(e.target.value)}
+              onBlur={() => {
+                if (stockCambio && stockNum >= 0) guardar({ stock: stockNum })
+              }}
+              onKeyDown={teclaEnter}
+            />
+          </label>
+        </div>
 
         {error && <p className="text-[0.75rem] text-destructive">{error}</p>}
 
@@ -351,7 +418,13 @@ function ReviewCard({
             <Button
               size="sm"
               disabled={isPending || !name.trim()}
-              onClick={() => guardar({ name, revisado: true }, onDone)}
+              onClick={() => {
+                if (isNaN(stockNum) || stockNum < 0) {
+                  setError("Cantidad inválida.")
+                  return
+                }
+                guardar(cambiosPendientes(), onDone)
+              }}
             >
               <Check className="size-3.5" strokeWidth={1.8} />
               Revisado

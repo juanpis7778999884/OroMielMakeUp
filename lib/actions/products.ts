@@ -268,6 +268,8 @@ export async function publishProduct(
 export type ReviewInput = {
   name?: string
   categoryId?: string | null
+  price?: number
+  stock?: number
   revisado?: boolean
 }
 
@@ -304,6 +306,20 @@ export async function reviewProduct(
 
   if (input.categoryId !== undefined) {
     patch.category_id = input.categoryId || null
+  }
+
+  if (input.price !== undefined) {
+    if (!Number.isFinite(input.price) || input.price < 0) {
+      return { ok: false, error: "Precio inválido." }
+    }
+    patch.price = input.price
+  }
+
+  if (input.stock !== undefined) {
+    if (!Number.isInteger(input.stock) || input.stock < 0) {
+      return { ok: false, error: "Cantidad inválida." }
+    }
+    patch.stock = input.stock
   }
 
   if (input.revisado !== undefined) {

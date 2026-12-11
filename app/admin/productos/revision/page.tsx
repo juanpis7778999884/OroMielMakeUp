@@ -15,7 +15,7 @@ export default async function ProductReviewPage() {
   const [productsRes, categoriesRes] = await Promise.all([
     supabase
       .from("products")
-      .select("id, name, brand, category_id, revisado, created_at, product_images(url, sort_order)")
+      .select("id, name, brand, category_id, price, stock, revisado, created_at, product_images(url, sort_order)")
       .order("created_at", { ascending: true })
       .limit(2000),
     supabase.from("categories").select("id, name").order("sort_order"),
@@ -44,6 +44,8 @@ export default async function ProductReviewPage() {
       name: p.name,
       brand: p.brand,
       categoryId: p.category_id,
+      price: Number(p.price),
+      stock: Number(p.stock),
       revisado: Boolean(p.revisado),
       image: imgs[0]?.url ?? null,
     }
@@ -60,7 +62,7 @@ export default async function ProductReviewPage() {
         <div>
           <h1 className="font-serif text-2xl font-light text-foreground">Revisión rápida</h1>
           <p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">
-            Mira la foto, corrige el nombre y la categoría, y pulsa Enter para marcarlo como revisado.
+            Mira la foto, corrige nombre, categoría, precio y cantidad, y pulsa Enter para guardar y pasar al siguiente.
           </p>
         </div>
         <Button variant="outline" render={<Link href="/admin/productos" />}>
