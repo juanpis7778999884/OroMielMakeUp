@@ -1,9 +1,10 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import Image from "next/image"
 import { AnimatePresence, motion } from "framer-motion"
-import { Minus, Plus, ShoppingBag, Trash2, X, MessageCircle, ArrowUpRight, ShoppingBasket } from "lucide-react"
+import { Minus, Plus, ShoppingBag, Trash2, X, ArrowUpRight, ShoppingBasket } from "lucide-react"
 import { useCart } from "@/components/cart/cart-provider"
 import { formatPrice } from "@/lib/format"
 
@@ -13,23 +14,6 @@ const PLACEHOLDER = "/assorted-cosmetics.png"
 export function CartDock() {
   const { items, itemCount, total, setQuantity, removeItem, clearCart } = useCart()
   const [expanded, setExpanded] = useState(false)
-
-  function sendOrder() {
-    if (!items.length) return
-    const lines = items.map(({ product, quantity }) =>
-      `• ${product.name} x${quantity} — ${formatPrice(product.price * quantity)}`)
-    const message = [
-      "Hola Oromiel Makeup, quiero realizar este pedido:",
-      "",
-      ...lines,
-      "",
-      `Total de productos: ${itemCount}`,
-      `Total: ${formatPrice(total)}`,
-      "",
-      "Quedo pendiente de confirmar disponibilidad, envío y forma de pago.",
-    ].join("\n")
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer")
-  }
 
   return (
     <>
@@ -100,9 +84,9 @@ export function CartDock() {
                   <span className="text-[0.68rem] tracking-[0.18em] uppercase text-muted-foreground">Total del pedido</span>
                   <strong className="font-serif text-3xl font-light tabular-nums">{formatPrice(total)}</strong>
                 </div>
-                <button type="button" onClick={sendOrder} className="group flex min-h-12 w-full items-center justify-center gap-2 bg-[#25D366] px-5 py-3 text-[0.68rem] font-semibold tracking-[0.17em] uppercase text-white transition hover:bg-[#1eaf54]">
-                  <MessageCircle className="size-4"/> Continuar por WhatsApp <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5"/>
-                </button>
+                <Link href="/finalizar-pedido" onClick={() => setExpanded(false)} className="group flex min-h-12 w-full items-center justify-center gap-2 bg-foreground px-5 py-3 text-[0.68rem] font-semibold tracking-[0.17em] uppercase text-background transition hover:bg-gold hover:text-espresso">
+                  <ShoppingBag className="size-4"/> Finalizar pedido <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-0.5"/>
+                </Link>
                 <div className="mt-3 flex items-center justify-between">
                   <p className="text-[0.65rem] leading-relaxed text-muted-foreground">Envío y disponibilidad se confirman por WhatsApp.</p>
                   <button type="button" onClick={clearCart} className="shrink-0 text-[0.65rem] text-muted-foreground underline underline-offset-4 transition hover:text-destructive">Vaciar</button>
