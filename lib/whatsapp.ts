@@ -9,7 +9,7 @@ function clean(phone: string | null | undefined): string {
 /** Build a wa.me link from a phone and an optional message. */
 export function whatsappUrl(phone: string | null | undefined, message?: string): string {
   const number = clean(phone)
-  const base = number ? `https://wa.me/${number}` : "https://wa.me/"
+  const base = number ? `https://wa.me/3154967711${number}` : "https://wa.me/3154967711"
   const text = message ?? DEFAULT_MESSAGE
   return `${base}?text=${encodeURIComponent(text)}`
 }
@@ -32,9 +32,9 @@ export function buildWhatsAppUrl(phone: string | null | undefined, message?: str
 
 /** Instagram profile url from a handle or full url. */
 export function instagramUrl(handle: string | null | undefined): string {
-  if (!handle) return "https://instagram.com"
+  if (!handle) return "https://www.instagram.com/oromiel_make.up?utm_source=ig_web_button_share_sheet&avpt=ZDNlZDc0MzIxNw=="
   if (handle.startsWith("http")) return handle
-  return `https://instagram.com/${handle.replace(/^@/, "")}`
+  return `https://www.instagram.com/oromiel_make.up?utm_source=ig_web_button_share_sheet&avpt=ZDNlZDc0MzIxNw==/${handle.replace(/^@/, "")}`
 }
 
 /** Facebook page url from a handle or full url. */
