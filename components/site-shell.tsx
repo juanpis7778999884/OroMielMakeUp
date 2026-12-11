@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer"
 import { WhatsAppFloat } from "@/components/whatsapp-float"
 import { CartProvider } from "@/components/cart/cart-provider"
 import { CartDock } from "@/components/cart/cart-dock"
+import { CartFeedback } from "@/components/cart/cart-feedback"
 import type { Settings } from "@/lib/types"
 
 export function SiteShell({
@@ -27,6 +28,7 @@ export function SiteShell({
         <SiteFooter settings={settings} />
         <WhatsAppFloat settings={settings} />
         <CartDock />
+        <CartFeedback />
       </div>
     </CartProvider>
   )
