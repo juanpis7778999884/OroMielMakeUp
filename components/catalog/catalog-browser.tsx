@@ -68,6 +68,7 @@ export function CatalogBrowser({
 
   const [searchInput, setSearchInput] = useState(activeSearch)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null)
+  const loadMoreRef = useRef<HTMLDivElement>(null)
 
   function handleSearchInput(value: string) {
     setSearchInput(value)
@@ -90,8 +91,8 @@ export function CatalogBrowser({
     updateParams("orden", value === "recientes" ? null : value)
   }
 
-  async function handleLoadMore() {
-    if (loading) return
+  const handleLoadMore = useCallback(async () => {
+    if (loading || offset >= total) return
     setLoading(true)
     setLoadError(false)
     try {
@@ -108,7 +109,17 @@ export function CatalogBrowser({
     } finally {
       setLoading(false)
     }
-  }
+  }, [initialCategory, initialSearch, initialSort, loading, offset, total])
+
+  useEffect(() => {
+    const target = loadMoreRef.current
+    if (!target || !hasMore || loading) return
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) void handleLoadMore()
+    }, { rootMargin: "500px 0px" })
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [handleLoadMore, hasMore, loading])
 
   useEffect(() => {
     setProducts(initialProducts)
@@ -189,7 +200,7 @@ export function CatalogBrowser({
 
       {/* Category pills */}
       {categories.length > 0 && (
-        <div className="mb-10 flex flex-wrap gap-2">
+        <div className="sticky top-16 z-30 -mx-5 mb-10 flex gap-2 overflow-x-auto border-y border-border/50 bg-background/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-wrap sm:overflow-visible sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
           <button
             onClick={() => handleCategoryClick("todos")}
             className={cn(
@@ -291,7 +302,8 @@ export function CatalogBrowser({
         </div>
       )}
 
-      {/* Load more */}
+      {/* Infinite scroll trigger + manual fallback */}
+      {hasMore && <div ref={loadMoreRef} className="h-2 w-full" aria-hidden="true" />}
       {hasMore && (
         <div className="mt-14 flex flex-col items-center gap-3">
           <Button

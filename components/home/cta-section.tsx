@@ -3,12 +3,12 @@
 import { motion } from "framer-motion"
 import { ArrowUpRight } from "lucide-react"
 import { FaInstagram, FaWhatsapp } from "react-icons/fa"
-import { buildWhatsAppUrl } from "@/lib/whatsapp"
+import { buildWhatsAppUrl, instagramUrl } from "@/lib/whatsapp"
 import { ease } from "@/lib/animation"
 
 export function CtaSection({ whatsapp, instagram }: { whatsapp?: string | null; instagram?: string | null }) {
-  const igHandle = instagram || "oromiel_make.up"
-  const igUrl = `https://instagram.com/${igHandle.replace("@", "")}`
+  const igHandle = "oromiel_make.up"
+  const igUrl = instagramUrl(instagram)
 
   return (
     <section className="grain relative overflow-hidden bg-espresso text-espresso-foreground">

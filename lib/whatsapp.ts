@@ -1,45 +1,39 @@
 import { formatPrice } from "./format"
 
-const DEFAULT_MESSAGE = "Hola Oromiel Makeup! Quiero mas informacion sobre sus productos."
+const WHATSAPP_NUMBER = "573223719868"
+const INSTAGRAM_URL = "https://www.instagram.com/oromiel_make.up/"
 
-function clean(phone: string | null | undefined): string {
-  return (phone ?? "").replace(/[^0-9]/g, "")
+function clean(_phone: string | null | undefined): string {
+  return WHATSAPP_NUMBER
 }
 
-/** Build a wa.me link from a phone and an optional message. */
+/** Builds the official Oromiel WhatsApp link with an optional prefilled message. */
 export function whatsappUrl(phone: string | null | undefined, message?: string): string {
   const number = clean(phone)
-  const base = number ? `https://wa.me/3154967711${number}` : "https://wa.me/3154967711"
-  const text = message ?? DEFAULT_MESSAGE
-  return `${base}?text=${encodeURIComponent(text)}`
+  const text = message ?? "Hola Oromiel Makeup, quiero más información sobre sus productos."
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`
 }
 
-/** Build a product-specific WhatsApp inquiry link. */
 export function buildProductWhatsAppUrl(
   phone: string | null | undefined,
   productName: string,
   price?: number | null,
 ): string {
   const priceLine = typeof price === "number" ? `\nPrecio: ${formatPrice(price)}` : ""
-  const message = `Hola Oromiel Makeup! Me interesa este producto:\n\n*${productName}*${priceLine}\n\nEsta disponible?`
+  const message = `Hola Oromiel Makeup, me interesa este producto:\n\n*${productName}*${priceLine}\n\n¿Está disponible?`
   return whatsappUrl(phone, message)
 }
 
-/** Build a general inquiry WhatsApp link. */
 export function buildWhatsAppUrl(phone: string | null | undefined, message?: string): string {
   return whatsappUrl(phone, message)
 }
 
-/** Instagram profile url from a handle or full url. */
-export function instagramUrl(handle: string | null | undefined): string {
-  if (!handle) return "https://www.instagram.com/oromiel_make.up?utm_source=ig_web_button_share_sheet&avpt=ZDNlZDc0MzIxNw=="
-  if (handle.startsWith("http")) return handle
-  return `https://www.instagram.com/oromiel_make.up?utm_source=ig_web_button_share_sheet&avpt=ZDNlZDc0MzIxNw==/${handle.replace(/^@/, "")}`
+/** Returns the official Instagram profile regardless of how the setting was stored. */
+export function instagramUrl(_handle: string | null | undefined): string {
+  return INSTAGRAM_URL
 }
 
-/** Facebook page url from a handle or full url. */
-export function facebookUrl(handle: string | null | undefined): string {
-  if (!handle) return "https://facebook.com"
-  if (handle.startsWith("http")) return handle
-  return `https://facebook.com/${handle.replace(/^@/, "")}`
+/** Kept for compatibility with older imports; Facebook is no longer displayed. */
+export function facebookUrl(_handle: string | null | undefined): string {
+  return ""
 }
