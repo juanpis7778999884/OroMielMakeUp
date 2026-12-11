@@ -8,7 +8,6 @@ import { Minus, Plus, ShoppingBag, Trash2, X, ArrowUpRight, ShoppingBasket } fro
 import { useCart } from "@/components/cart/cart-provider"
 import { formatPrice } from "@/lib/format"
 
-const WHATSAPP_NUMBER = "573223719868"
 const PLACEHOLDER = "/assorted-cosmetics.png"
 
 export function CartDock() {
