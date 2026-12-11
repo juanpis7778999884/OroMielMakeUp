@@ -1,4 +1,5 @@
 import Link from "next/link"
+import type { ReactNode } from "react"
 import { ArrowLeft, MapPin, Phone, ShoppingBag, Wallet, CalendarDays } from "lucide-react"
 import { notFound } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
@@ -7,11 +8,12 @@ import { CustomerProfileEditor } from "@/components/admin/customer-profile-edito
 
 export const revalidate = 0
 
-export default async function CustomerDetailPage({ params }: { params: { id: string } }) {
+export default async function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const supabase = await createClient()
   const [{ data: customer }, { data: orders, error }] = await Promise.all([
-    supabase.from("customers").select("*").eq("id", params.id).single(),
-    supabase.from("orders").select("id, order_number, status, created_at, subtotal, shipping_cost, total, delivery_method, city, department, address, payment_method, payment_status, order_items(id,product_name,quantity,unit_price,line_total)").eq("customer_id", params.id).order("created_at", { ascending: false }).limit(200),
+    supabase.from("customers").select("*").eq("id", id).single(),
+    supabase.from("orders").select("id, order_number, status, created_at, subtotal, shipping_cost, total, delivery_method, city, department, address, payment_method, payment_status, order_items(id,product_name,quantity,unit_price,line_total)").eq("customer_id", id).order("created_at", { ascending: false }).limit(200),
   ])
   if (!customer) notFound()
   const valid = (orders ?? []).filter(order=>order.status!=="cancelado")
@@ -33,4 +35,4 @@ export default async function CustomerDetailPage({ params }: { params: { id: str
     </div>
   </div>
 }
-function Metric({icon,label,value}:{icon:React.ReactNode;label:string;value:string}){return <div className="border border-border/50 p-4"><div className="flex items-center gap-2 text-xs text-muted-foreground">{icon}{label}</div><p className="mt-2 font-serif text-2xl">{value}</p></div>}
+function Metric({icon,label,value}:{icon:ReactNode;label:string;value:string}){return <div className="border border-border/50 p-4"><div className="flex items-center gap-2 text-xs text-muted-foreground">{icon}{label}</div><p className="mt-2 font-serif text-2xl">{value}</p></div>}
