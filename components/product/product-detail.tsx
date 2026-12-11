@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ProductCard } from "@/components/product-card"
+import { useCart } from "@/components/cart/cart-provider"
 import { formatPrice, discountPercent } from "@/lib/format"
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp"
 import type { Product } from "@/lib/types"
@@ -18,6 +19,7 @@ import {
   Tag,
   Star,
   Share2,
+  ShoppingBag,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -40,6 +42,7 @@ type Props = {
 }
 
 export function ProductDetail({ product, related, whatsapp }: Props) {
+  const { addItem } = useCart()
   const images = useMemo(
     () =>
       (product.product_images ?? [])
@@ -270,33 +273,54 @@ export function ProductDetail({ product, related, whatsapp }: Props) {
           )}
 
           {/* CTA buttons */}
-          <div className="flex flex-col gap-3 border-t border-border/30 pt-5 sm:flex-row">
+          <div className="flex flex-col gap-3 border-t border-border/30 pt-5">
             {!soldOut ? (
-              <Button
-                size="lg"
-                className="flex-1 gap-2 rounded-none bg-foreground px-8 py-3 text-[0.7rem] font-light tracking-[0.2em] uppercase text-background transition-colors duration-500 hover:bg-foreground/85"
-                render={
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer" />
-                }
-              >
-                <MessageCircle className="size-4" strokeWidth={1.5} />
-                Consultar por WhatsApp
-              </Button>
+              <>
+                <Button
+                  size="lg"
+                  onClick={() => addItem(product)}
+                  className="w-full gap-2 rounded-none bg-foreground px-8 py-3 text-[0.7rem] font-medium tracking-[0.2em] uppercase text-background transition-colors duration-500 hover:bg-gold hover:text-espresso"
+                >
+                  <ShoppingBag className="size-4" strokeWidth={1.5} />
+                  Agregar al carrito
+                </Button>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <Button
+                    size="lg"
+                    className="flex-1 gap-2 rounded-none border border-[#25D366] bg-[#25D366] px-6 py-3 text-[0.7rem] font-medium tracking-[0.15em] uppercase text-white transition-colors duration-500 hover:bg-[#1eaf54]"
+                    render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}
+                  >
+                    <MessageCircle className="size-4" strokeWidth={1.5} />
+                    Consultar por WhatsApp
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={handleShare}
+                    className="gap-2 rounded-none border-foreground/50 px-6 py-3 text-[0.7rem] font-light tracking-[0.18em] uppercase transition-colors duration-500 hover:bg-foreground hover:text-background"
+                  >
+                    <Share2 className="size-3.5" strokeWidth={1.5} />
+                    Compartir
+                  </Button>
+                </div>
+              </>
             ) : (
-              <Button size="lg" disabled className="flex-1 gap-2 rounded-none px-8 py-3 text-[0.7rem] font-light tracking-[0.2em] uppercase">
-                <Package className="size-4" strokeWidth={1.5} />
-                Producto agotado
-              </Button>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button size="lg" disabled className="flex-1 gap-2 rounded-none px-8 py-3 text-[0.7rem] font-light tracking-[0.2em] uppercase">
+                  <Package className="size-4" strokeWidth={1.5} />
+                  Producto agotado
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={handleShare}
+                  className="gap-2 rounded-none border-foreground/50 px-6 py-3 text-[0.7rem] font-light tracking-[0.18em] uppercase transition-colors duration-500 hover:bg-foreground hover:text-background"
+                >
+                  <Share2 className="size-3.5" strokeWidth={1.5} />
+                  Compartir
+                </Button>
+              </div>
             )}
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={handleShare}
-              className="gap-2 rounded-none border-foreground/50 px-6 py-3 text-[0.7rem] font-light tracking-[0.18em] uppercase transition-colors duration-500 hover:bg-foreground hover:text-background"
-            >
-              <Share2 className="size-3.5" strokeWidth={1.5} />
-              Compartir
-            </Button>
           </div>
 
           {/* Badges */}
