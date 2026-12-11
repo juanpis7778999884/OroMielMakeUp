@@ -63,8 +63,8 @@ export async function PATCH(request: Request) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: "No autorizado." }, { status: 401 })
 
-    const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin")
-    if (adminError || !isAdmin) return NextResponse.json({ error: "No tienes permisos de administrador." }, { status: 403 })
+    const { data: canManageOrders, error: permissionError } = await supabase.rpc("admin_has_permission", { p_permission: "manage_orders" })
+    if (permissionError || !canManageOrders) return NextResponse.json({ error: "No tienes permiso para gestionar pedidos." }, { status: 403 })
 
     const body = await request.json()
     if (typeof body?.orderId !== "string" || !UUID_RE.test(body.orderId) ||
