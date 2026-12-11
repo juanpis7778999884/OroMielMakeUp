@@ -125,9 +125,10 @@ begin
       end
     );
   end if;
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
-$$;
+$;
 
 drop trigger if exists trg_audit_products on public.products;
 create trigger trg_audit_products after update on public.products for each row execute function public.capture_admin_audit();
@@ -264,11 +265,13 @@ grant execute on function public.admin_set_member_role(uuid,text) to authenticat
 
 -- Aplicar permisos de catálogo e inventario también en la base de datos.
 drop policy if exists "Admins can manage products" on public.products;
+create policy "Admins can read all products" on public.products for select
+  using (public.admin_has_permission('view_admin'));
 create policy "Admins can insert products" on public.products for insert
   with check (public.admin_has_permission('manage_catalog'));
 create policy "Admins can update products" on public.products for update
-  using (public.admin_has_permission('manage_catalog') or public.admin_has_permission('manage_inventory'))
-  with check (public.admin_has_permission('manage_catalog') or public.admin_has_permission('manage_inventory'));
+  using (public.admin_has_permission('manage_catalog'))
+  with check (public.admin_has_permission('manage_catalog'));
 create policy "Admins can delete products" on public.products for delete
   using (public.admin_has_permission('manage_catalog'));
 
