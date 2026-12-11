@@ -69,7 +69,7 @@ declare
   v_quantity integer;
 begin
   if length(trim(coalesce(p_customer_name,''))) < 3
-     or length(regexp_replace(coalesce(p_customer_phone,''),'\\D','','g')) < 10
+     or length(regexp_replace(coalesce(p_customer_phone,''),'[^0-9]','','g')) < 10
      or length(trim(coalesce(p_address,''))) < 5
      or length(trim(coalesce(p_city,''))) < 3
      or length(trim(coalesce(p_department,''))) < 3
@@ -158,16 +158,14 @@ begin
   if v_old_status <> 'confirmado' and p_status = 'confirmado' then
     for v_item in select product_id, quantity from public.order_items where order_id = p_order_id and product_id is not null
     loop
-      update public.products set stock = stock - v_item.quantity,
-        status = case when stock - v_item.quantity <= 0 then 'agotado'::product_status else status end
+      update public.products set stock = stock - v_item.quantity
       where id = v_item.product_id and stock >= v_item.quantity;
       if not found then raise exception 'Stock insuficiente para confirmar el pedido'; end if;
     end loop;
   elsif v_old_status = 'confirmado' and p_status = 'cancelado' then
     for v_item in select product_id, quantity from public.order_items where order_id = p_order_id and product_id is not null
     loop
-      update public.products set stock = stock + v_item.quantity,
-        status = case when status = 'agotado' then 'activo'::product_status else status end
+      update public.products set stock = stock + v_item.quantity
       where id = v_item.product_id;
     end loop;
   end if;
