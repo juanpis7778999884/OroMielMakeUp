@@ -330,5 +330,69 @@ $$;
 revoke all on function public.admin_adjust_product_stock(uuid,integer,text) from public;
 grant execute on function public.admin_adjust_product_stock(uuid,integer,text) to authenticated;
 
+
+-- Guards de base de datos: impiden saltarse los permisos llamando RPC o mutando tablas directamente.
+create or replace function public.guard_admin_sensitive_changes()
+returns trigger language plpgsql security definer set search_path = public
+as $
+begin
+  -- Operaciones internas sin usuario autenticado (p. ej. procesos de sistema).
+  if auth.uid() is null then return new; end if;
+
+  if tg_table_name = 'products' then
+    if old.name is distinct from new.name
+      or old.slug is distinct from new.slug
+      or old.description is distinct from new.description
+      or old.ingredients is distinct from new.ingredients
+      or old.brand is distinct from new.brand
+      or old.price is distinct from new.price
+      or old.compare_at_price is distinct from new.compare_at_price
+      or old.category_id is distinct from new.category_id
+      or old.is_featured is distinct from new.is_featured
+      or old.is_bestseller is distinct from new.is_bestseller then
+      if not public.admin_has_permission('manage_catalog') then
+        raise exception 'No tienes permiso para modificar el catálogo o los precios';
+      end if;
+    end if;
+    if old.stock is distinct from new.stock or old.status is distinct from new.status then
+      if not (public.admin_has_permission('manage_inventory')
+        or public.admin_has_permission('manage_orders')
+        or public.admin_has_permission('manage_catalog')) then
+        raise exception 'No tienes permiso para modificar existencias';
+      end if;
+    end if;
+  elsif tg_table_name = 'orders' then
+    if old.status is distinct from new.status
+      or old.payment_method is distinct from new.payment_method
+      or old.payment_status is distinct from new.payment_status
+      or old.shipping_cost is distinct from new.shipping_cost
+      or old.total is distinct from new.total
+      or old.archived_at is distinct from new.archived_at then
+      if not public.admin_has_permission('manage_orders') then
+        raise exception 'No tienes permiso para gestionar pedidos';
+      end if;
+    end if;
+  elsif tg_table_name = 'customers' then
+    if old.notes is distinct from new.notes or old.tags is distinct from new.tags
+      or old.email is distinct from new.email or old.phone is distinct from new.phone then
+      if not public.admin_has_permission('manage_customers') then
+        raise exception 'No tienes permiso para modificar clientes';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_guard_products on public.products;
+create trigger trg_guard_products before update on public.products
+for each row execute function public.guard_admin_sensitive_changes();
+drop trigger if exists trg_guard_orders on public.orders;
+create trigger trg_guard_orders before update on public.orders
+for each row execute function public.guard_admin_sensitive_changes();
+drop trigger if exists trg_guard_customers on public.customers;
+create trigger trg_guard_customers before update on public.customers
+for each row execute function public.guard_admin_sensitive_changes();
+
 -- Las funciones de pedido existentes mantienen sus validaciones transaccionales;
 -- esta capa comprueba permiso antes de invocarlas desde el endpoint.
