@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   LayoutDashboard,
   Package,
+  ShoppingCart,
   Tag,
   ImageIcon,
   Settings,
@@ -17,6 +18,7 @@ import { logout } from "@/lib/actions/auth"
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingCart },
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/productos/revision", label: "Modificador rápido", icon: Zap },
   { href: "/admin/categorias", label: "Categorías", icon: Tag },
