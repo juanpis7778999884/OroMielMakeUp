@@ -1,22 +1,25 @@
 import Link from "next/link"
+import type { ReactNode } from "react"
 import { Search, Users, UserRoundCheck, Crown, UserPlus } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
 
 export const revalidate = 0
 
-export default async function AdminCustomersPage({ searchParams }: { searchParams: { q?: string; segment?: string } }) {
+export default async function AdminCustomersPage({ searchParams }: { searchParams: Promise<{ q?: string; segment?: string }> }) {
+  const { q: searchQuery, segment: selectedSegment } = await searchParams
   const supabase = await createClient()
   const [{ data: customers, error }, { count: totalCount }] = await Promise.all([
     supabase.from("customers").select("id, full_name, phone, city, department, last_order_at, tags, orders(id,total,status,created_at)").order("last_order_at", { ascending: false, nullsFirst: false }).limit(1000),
     supabase.from("customers").select("id", { count: "exact", head: true }),
   ])
-  const q = (searchParams.q ?? "").trim().toLocaleLowerCase("es")
-  const segment = searchParams.segment ?? "todos"
+  const q = (searchQuery ?? "").trim().toLocaleLowerCase("es")
+  const segment = selectedSegment ?? "todos"
   const enriched = (customers ?? []).map(customer => {
     const validOrders = (customer.orders ?? []).filter((order: any) => order.status !== "cancelado")
     const spent = validOrders.reduce((sum: number, order: any) => sum + Number(order.total ?? 0), 0)
-    const orderedDates = validOrders.map((order: any) => order.created_at).sort()\n    const last = orderedDates[orderedDates.length - 1] ?? customer.last_order_at
+    const orderedDates = validOrders.map((order: any) => order.created_at).sort()
+    const last = orderedDates[orderedDates.length - 1] ?? customer.last_order_at
     const days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : 99999
     const group = validOrders.length >= 5 ? "frecuente" : validOrders.length >= 2 ? "recurrente" : days > 90 ? "inactivo" : "nuevo"
     return { ...customer, orderCount: validOrders.length, spent, group, last }
@@ -39,7 +42,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
         <Metric icon={<UserPlus className="size-4"/>} label="Una compra o menos" value={newCustomers}/>
       </div>
       <form className="flex flex-wrap gap-2 border border-border/50 p-3">
-        <div className="flex min-w-[220px] flex-1 items-center gap-2 border border-border px-3"><Search className="size-4 text-muted-foreground"/><input name="q" defaultValue={searchParams.q} placeholder="Buscar nombre, teléfono o ciudad..." className="h-10 w-full bg-transparent text-sm outline-none"/></div>
+        <div className="flex min-w-[220px] flex-1 items-center gap-2 border border-border px-3"><Search className="size-4 text-muted-foreground"/><input name="q" defaultValue={searchQuery} placeholder="Buscar nombre, teléfono o ciudad..." className="h-10 w-full bg-transparent text-sm outline-none"/></div>
         <select name="segment" defaultValue={segment} className="h-10 border border-border bg-background px-3 text-sm"><option value="todos">Todos los segmentos</option><option value="nuevo">Nuevos</option><option value="recurrente">Recurrentes</option><option value="frecuente">Frecuentes</option><option value="inactivo">Inactivos (+90 días)</option></select>
         <button className="h-10 bg-foreground px-4 text-xs text-background">Filtrar</button>
       </form>
@@ -58,4 +61,4 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
     </>}
   </div>
 }
-function Metric({icon,label,value}:{icon:React.ReactNode;label:string;value:number}) { return <div className="border border-border/50 p-4"><div className="flex items-center gap-2 text-xs text-muted-foreground">{icon}{label}</div><p className="mt-2 font-serif text-3xl">{value}</p></div> }
+function Metric({icon,label,value}:{icon:ReactNode;label:string;value:number}) { return <div className="border border-border/50 p-4"><div className="flex items-center gap-2 text-xs text-muted-foreground">{icon}{label}</div><p className="mt-2 font-serif text-3xl">{value}</p></div> }
