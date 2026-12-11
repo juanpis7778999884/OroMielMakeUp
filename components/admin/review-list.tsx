@@ -123,7 +123,7 @@ export function ReviewList({
           </div>
         </div>
 
-        <label className="w-56">
+        <label className="w-full sm:w-56">
           <span className={fieldHint}>Categoría</span>
           <select
             className={selectClass}
@@ -140,7 +140,7 @@ export function ReviewList({
           </select>
         </label>
 
-        <label className="w-44">
+        <label className="w-full sm:w-44">
           <span className={fieldHint}>Mostrar</span>
           <select
             className={selectClass}

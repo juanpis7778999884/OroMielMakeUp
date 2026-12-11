@@ -56,7 +56,7 @@ export function LoginForm() {
               required
               autoComplete="email"
               autoFocus
-              className="flex h-11 w-full rounded-sm border border-border/50 bg-background px-3.5 text-[0.85rem] font-light outline-none transition-all duration-300 focus:border-foreground/30 focus:shadow-[0_0_0_3px_oklch(0.55_0.07_65/0.06)]"
+              className="flex h-11 w-full rounded-sm border border-border/50 bg-background px-3.5 text-base font-light sm:text-[0.85rem] outline-none transition-all duration-300 focus:border-foreground/30 focus:shadow-[0_0_0_3px_oklch(0.55_0.07_65/0.06)]"
               placeholder="admin@oromiel.com"
             />
           </div>
@@ -73,7 +73,7 @@ export function LoginForm() {
                 type={showPassword ? "text" : "password"}
                 required
                 autoComplete="current-password"
-                className="flex h-11 w-full rounded-sm border border-border/50 bg-background px-3.5 pr-10 text-[0.85rem] font-light outline-none transition-all duration-300 focus:border-foreground/30 focus:shadow-[0_0_0_3px_oklch(0.55_0.07_65/0.06)]"
+                className="flex h-11 w-full rounded-sm border border-border/50 bg-background px-3.5 pr-10 text-base font-light sm:text-[0.85rem] outline-none transition-all duration-300 focus:border-foreground/30 focus:shadow-[0_0_0_3px_oklch(0.55_0.07_65/0.06)]"
                 placeholder="••••••••"
               />
               <button

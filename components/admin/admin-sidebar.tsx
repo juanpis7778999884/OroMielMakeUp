@@ -9,6 +9,7 @@ import {
   ImageIcon,
   Settings,
   LogOut,
+  Zap,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { BrandLogo } from "@/components/brand-logo"
@@ -17,12 +18,13 @@ import { logout } from "@/lib/actions/auth"
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/productos/revision", label: "Modificador rápido", icon: Zap },
   { href: "/admin/categorias", label: "Categorías", icon: Tag },
   { href: "/admin/promociones", label: "Promociones", icon: ImageIcon },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings },
 ]
 
-export function AdminSidebar() {
+export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
   const pathname = usePathname()
 
   return (
@@ -38,11 +40,14 @@ export function AdminSidebar() {
           const active =
             href === "/admin"
               ? pathname === "/admin"
-              : pathname.startsWith(href)
+              : href === "/admin/productos"
+                ? pathname.startsWith(href) && !pathname.startsWith("/admin/productos/revision")
+                : pathname.startsWith(href)
           return (
             <Link
               key={href}
               href={href}
+              onClick={onNavigate}
               className={cn(
                 "flex items-center gap-3 rounded-sm px-3 py-2.5 text-[0.8rem] font-light tracking-wide transition-all duration-300",
                 active
@@ -60,6 +65,7 @@ export function AdminSidebar() {
       <div className="border-t border-border/20 px-3 py-3 space-y-0.5">
         <Link
           href="/"
+          onClick={onNavigate}
           className="flex items-center gap-3 rounded-sm px-3 py-2.5 text-[0.8rem] font-light tracking-wide text-muted-foreground transition-all duration-300 hover:bg-foreground/[0.03] hover:text-foreground"
         >
           <LogOut className="size-4 shrink-0" strokeWidth={1.5} />

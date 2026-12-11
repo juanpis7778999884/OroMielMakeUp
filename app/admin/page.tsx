@@ -74,7 +74,7 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl font-light text-foreground">Dashboard</h1>
           <p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">

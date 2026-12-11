@@ -25,7 +25,7 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl font-light text-foreground">Categorías</h1>
           <p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">
@@ -58,8 +58,8 @@ export default async function AdminCategoriesPage() {
               <TableRow>
                 <TableHead className="w-12" />
                 <TableHead>Nombre</TableHead>
-                <TableHead>Slug</TableHead>
-                <TableHead className="text-center">Orden</TableHead>
+                <TableHead className="hidden sm:table-cell">Slug</TableHead>
+                <TableHead className="hidden text-center sm:table-cell">Orden</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
@@ -88,10 +88,10 @@ export default async function AdminCategoriesPage() {
                   <TableCell>
                     <span className="text-[0.82rem] font-light text-foreground">{cat.name}</span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     <code className="text-[0.72rem] font-light text-muted-foreground/60">/{cat.slug}</code>
                   </TableCell>
-                  <TableCell className="text-center">
+                  <TableCell className="hidden text-center sm:table-cell">
                     <span className="text-[0.82rem] font-light text-muted-foreground">{cat.sort_order}</span>
                   </TableCell>
                   <TableCell>

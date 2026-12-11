@@ -26,7 +26,7 @@ export default async function AdminProductsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl font-light text-foreground">Productos</h1>
           <p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">
@@ -58,7 +58,56 @@ export default async function AdminProductsPage() {
           </Button>
         </div>
       ) : (
-        <div className="border border-border/30">
+        <>
+        {/* Celular: tarjetas en lugar de tabla */}
+        <div className="divide-y divide-border/20 border border-border/30 md:hidden">
+          {products.map((product) => {
+            const image = product.product_images?.[0]?.url
+            const categoryName = (product.category as { name?: string } | null)?.name
+            return (
+              <Link
+                key={product.id}
+                href={`/admin/productos/${product.id}/editar`}
+                className="flex items-center gap-3 p-3 transition-colors hover:bg-foreground/[0.02]"
+              >
+                <div className="relative size-16 shrink-0 overflow-hidden bg-secondary/60">
+                  {image ? (
+                    <Image
+                      src={image}
+                      alt={product.name}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                      unoptimized
+                    />
+                  ) : (
+                    <div className="flex size-full items-center justify-center text-xs text-muted-foreground/30">
+                      --
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-[0.85rem] font-light leading-snug text-foreground">
+                    {product.name}
+                  </p>
+                  <p className="mt-0.5 truncate text-[0.72rem] font-light text-muted-foreground/70">
+                    {categoryName ?? "Sin categoría"}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.78rem] font-light">
+                    <span className="text-foreground">{formatPrice(product.price)}</span>
+                    <span className={product.stock <= 0 ? "text-destructive" : "text-muted-foreground"}>
+                      Stock: {product.stock}
+                    </span>
+                  </div>
+                </div>
+                <Pencil className="size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
+              </Link>
+            )
+          })}
+        </div>
+
+        {/* Pantallas medianas y grandes: tabla */}
+        <div className="hidden border border-border/30 md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -170,6 +219,7 @@ export default async function AdminProductsPage() {
             </TableBody>
           </Table>
         </div>
+        </>
       )}
     </div>
   )

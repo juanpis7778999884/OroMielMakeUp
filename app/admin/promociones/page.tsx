@@ -34,7 +34,7 @@ export default async function AdminPromotionsPage() {
 
   return (
     <div>
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl font-light text-foreground">Promociones</h1>
           <p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">
@@ -67,10 +67,10 @@ export default async function AdminPromotionsPage() {
               <TableRow>
                 <TableHead className="w-12" />
                 <TableHead>Título</TableHead>
-                <TableHead>Subtítulo</TableHead>
+                <TableHead className="hidden md:table-cell">Subtítulo</TableHead>
                 <TableHead>Descuento</TableHead>
-                <TableHead>Inicio</TableHead>
-                <TableHead>Fin</TableHead>
+                <TableHead className="hidden md:table-cell">Inicio</TableHead>
+                <TableHead className="hidden md:table-cell">Fin</TableHead>
                 <TableHead>Estado</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
@@ -99,7 +99,7 @@ export default async function AdminPromotionsPage() {
                   <TableCell>
                     <span className="text-[0.82rem] font-light text-foreground">{promo.title}</span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     <span className="text-[0.82rem] font-light text-muted-foreground">
                       {promo.subtitle ?? "\u2014"}
                     </span>
@@ -113,12 +113,12 @@ export default async function AdminPromotionsPage() {
                       <span className="text-[0.82rem] font-light text-muted-foreground">\u2014</span>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     <span className="text-[0.82rem] font-light text-muted-foreground">
                       {formatDate(promo.starts_at)}
                     </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     <span className="text-[0.82rem] font-light text-muted-foreground">
                       {formatDate(promo.ends_at)}
                     </span>
