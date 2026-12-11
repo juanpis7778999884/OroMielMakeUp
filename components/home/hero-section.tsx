@@ -18,9 +18,13 @@ export function HeroSection({
 }) {
   const showcase = products.filter((product) => product.product_images?.[0]?.url).slice(0, 4)
   const fallbackImages = ["/images/hero-makeup.png", "/images/cat-skincare.png", "/images/cat-maquillaje.png", "/assorted-cosmetics.png"]
-  const images = showcase.length > 0
-    ? showcase.map((product) => ({ src: product.product_images![0].url, alt: product.name, name: product.name }))
-    : fallbackImages.map((src, index) => ({ src, alt: "Productos de belleza Oromiel", name: ["Maquillaje", "Skincare", "Belleza", "Colección"][index] }))
+  const actualImages = showcase.map((product) => ({ src: product.product_images![0].url, alt: product.name, name: product.name }))
+  const fallbackTiles = fallbackImages.slice(actualImages.length).map((src, index) => ({
+    src,
+    alt: "Productos de belleza Oromiel",
+    name: ["Maquillaje", "Skincare", "Belleza", "Colección"][actualImages.length + index],
+  }))
+  const images = [...actualImages, ...fallbackTiles].slice(0, 4)
 
   return (
     <section className="grain relative overflow-hidden bg-background">
