@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowLeft, ClipboardList, MapPin, Truck, MessageCircle, PackageCheck } from "lucide-react"
+import { ArrowLeft, ClipboardList, MapPin, Truck, MessageCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
 import { OrderStatusControl } from "@/components/admin/order-status-control"
