@@ -5,8 +5,8 @@ export async function PATCH(request: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: "No autorizado." }, { status: 401 })
-  const { data: admin, error: adminError } = await supabase.rpc("is_admin")
-  if (adminError || !admin) return NextResponse.json({ error: "Sin permisos." }, { status: 403 })
+  const { data: allowed, error: permissionError } = await supabase.rpc("admin_has_permission", { p_permission: "manage_customers" })
+  if (permissionError || !allowed) return NextResponse.json({ error: "No tienes permiso para gestionar clientes." }, { status: 403 })
 
   const body = await request.json().catch(() => null)
   if (typeof body?.customerId !== "string" || typeof body?.notes !== "string" ||
