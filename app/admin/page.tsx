@@ -272,6 +272,7 @@ export default async function AdminDashboardPage() {
         </CardHeader>
         <CardContent className="p-5">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <QuickAction href="/admin/pedidos" icon={ShoppingBag} label="Gestionar pedidos" />
             <QuickAction href="/admin/productos/nuevo" icon={Package} label="Crear producto" />
             <QuickAction href="/admin/categorias/nuevo" icon={Tag} label="Crear categoría" />
             <QuickAction href="/admin/promociones" icon={Percent} label="Ver promociones" />
