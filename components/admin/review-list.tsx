@@ -242,6 +242,7 @@ function ReviewCard({
   const [name, setName] = useState(product.name)
   const [price, setPrice] = useState(product.price > 0 ? String(product.price) : "")
   const [stock, setStock] = useState(String(product.stock))
+  const [categoryId, setCategoryId] = useState(product.categoryId ?? "")
   const [error, setError] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
   const [isPending, startTransition] = useTransition()
@@ -281,11 +282,14 @@ function ReviewCard({
   const stockNum = parseInt(stock, 10)
   const precioCambio = priceNum !== product.price
   const stockCambio = !isNaN(stockNum) && stockNum !== product.stock
+  const categoriaCambio = categoryId !== (product.categoryId ?? "")
+  const hayCambios = nombreCambio || precioCambio || stockCambio || categoriaCambio
 
-  // Todo lo que cambió, para guardarlo junto con "Revisado"
+  // Nada se guarda solo: todo lo que cambió se envía junto al pulsar el botón (o Enter)
   function cambiosPendientes() {
     return {
       name,
+      ...(categoriaCambio ? { categoryId: categoryId || null } : {}),
       ...(precioCambio ? { price: priceNum } : {}),
       ...(stockCambio ? { stock: stockNum } : {}),
       revisado: true,
@@ -347,9 +351,6 @@ function ReviewCard({
             value={name}
             autoFocus={autoFocus}
             onChange={(e) => setName(e.target.value)}
-            onBlur={() => {
-              if (nombreCambio && name.trim()) guardar({ name })
-            }}
             onKeyDown={teclaEnter}
           />
         </label>
@@ -358,8 +359,8 @@ function ReviewCard({
           <span className={fieldHint}>Categoría</span>
           <select
             className={selectClass}
-            value={product.categoryId ?? ""}
-            onChange={(e) => guardar({ categoryId: e.target.value || null })}
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
           >
             <option value="">— Sin categoría —</option>
             {categories.map((c) => (
@@ -382,9 +383,6 @@ function ReviewCard({
               placeholder="25000"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              onBlur={() => {
-                if (precioCambio) guardar({ price: priceNum })
-              }}
               onKeyDown={teclaEnter}
             />
           </label>
@@ -397,9 +395,6 @@ function ReviewCard({
               step={1}
               value={stock}
               onChange={(e) => setStock(e.target.value)}
-              onBlur={() => {
-                if (stockCambio && stockNum >= 0) guardar({ stock: stockNum })
-              }}
               onKeyDown={teclaEnter}
             />
           </label>
@@ -408,10 +403,21 @@ function ReviewCard({
         {error && <p className="text-[0.75rem] text-destructive">{error}</p>}
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[0.72rem] font-light text-muted-foreground/70">
-            {isPending ? "Guardando…" : guardado ? "Guardado ✓" : "Enter = guardar y revisado"}
+          <span
+            className={cn(
+              "text-[0.72rem] font-light",
+              hayCambios && !isPending ? "text-foreground" : "text-muted-foreground/70",
+            )}
+          >
+            {isPending
+              ? "Guardando…"
+              : guardado
+                ? "Guardado ✓"
+                : hayCambios
+                  ? "Cambios sin guardar"
+                  : "Enter = guardar y revisado"}
           </span>
-          {product.revisado ? (
+          {product.revisado && !hayCambios ? (
             <Button
               variant="outline"
               size="sm"
@@ -433,7 +439,7 @@ function ReviewCard({
               }}
             >
               <Check className="size-3.5" strokeWidth={1.8} />
-              Revisado
+              {product.revisado ? "Guardar cambios" : "Revisado"}
             </Button>
           )}
         </div>
