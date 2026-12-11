@@ -7,7 +7,7 @@ export const revalidate = 0
 export default async function AdminInventoryPage() {
   const supabase = await createClient()
   const [{ data: products, error: productsError }, { data: movements }] = await Promise.all([
-    supabase.from("products").select("id, name, stock, sku").order("stock", { ascending: true }),
+    supabase.from("products").select("id, name, stock").order("stock", { ascending: true }),
     supabase.from("inventory_movements").select("id, quantity_change, stock_before, stock_after, movement_type, reason, created_at, products(name)").order("created_at", { ascending: false }).limit(30),
   ])
 
@@ -39,7 +39,7 @@ export default async function AdminInventoryPage() {
               <thead className="bg-secondary/50 text-xs text-muted-foreground"><tr><th className="p-3 font-normal">Producto</th><th className="p-3 font-normal">Existencias</th><th className="p-3 font-normal">Estado</th><th className="p-3 font-normal">Registrar entrada / salida</th></tr></thead>
               <tbody className="divide-y divide-border/30">
                 {allProducts.map(product => <tr key={product.id}>
-                  <td className="p-3"><p>{product.name}</p>{product.sku && <p className="text-xs text-muted-foreground">{product.sku}</p>}</td>
+                  <td className="p-3"><p>{product.name}</p></td>
                   <td className="p-3 tabular-nums">{product.stock}</td>
                   <td className="p-3">{Number(product.stock) <= 0 ? <span className="text-destructive">Agotado</span> : Number(product.stock) <= 5 ? <span className="text-amber-700">Stock bajo</span> : <span className="text-emerald-700">Disponible</span>}</td>
                   <td className="p-3"><InventoryAdjustment productId={product.id}/></td>
