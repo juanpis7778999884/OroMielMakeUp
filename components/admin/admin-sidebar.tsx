@@ -14,6 +14,9 @@ import {
   Settings,
   LogOut,
   Zap,
+  Bell,
+  ShieldCheck,
+  ScrollText,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { BrandLogo } from "@/components/brand-logo"
@@ -27,6 +30,9 @@ const links = [
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/inventario", label: "Inventario", icon: Boxes },
   { href: "/admin/clientes", label: "CRM · Clientes", icon: Users },
+  { href: "/admin/notificaciones", label: "Notificaciones", icon: Bell },
+  { href: "/admin/auditoria", label: "Auditoría", icon: ScrollText },
+  { href: "/admin/seguridad", label: "Seguridad y permisos", icon: ShieldCheck },
   { href: "/admin/productos/revision", label: "Modificador rápido", icon: Zap },
   { href: "/admin/categorias", label: "Categorías", icon: Tag },
   { href: "/admin/promociones", label: "Promociones", icon: ImageIcon },
