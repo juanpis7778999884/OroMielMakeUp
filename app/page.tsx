@@ -1,8 +1,8 @@
 import { SiteShell } from "@/components/site-shell"
 import { HeroSection } from "@/components/home/hero-section"
 import { ValuesStrip } from "@/components/home/values-strip"
-import { CategoriesSection } from "@/components/home/categories-section"
 import { PhilosophySection } from "@/components/home/philosophy-section"
+import { BusinessPhotoSpaces } from "@/components/home/business-photo-spaces"
 import { FeaturedSection } from "@/components/home/featured-section"
 import { TestimonialsSection } from "@/components/home/testimonials-section"
 import { CtaSection } from "@/components/home/cta-section"
@@ -13,7 +13,6 @@ import {
 } from "@/components/seo/json-ld"
 import {
   getSettings,
-  getCategories,
   getFeaturedProducts,
   getBestsellers,
   getTestimonials,
@@ -22,9 +21,8 @@ import {
 export const revalidate = 60
 
 export default async function HomePage() {
-  const [settings, categories, featured, bestsellers, testimonials] = await Promise.all([
+  const [settings, featured, bestsellers, testimonials] = await Promise.all([
     getSettings(),
-    getCategories(),
     getFeaturedProducts(8),
     getBestsellers(8),
     getTestimonials(),
@@ -38,8 +36,8 @@ export default async function HomePage() {
       <SiteShell settings={settings}>
         <HeroSection title={settings?.hero_title} subtitle={settings?.hero_subtitle} />
         <ValuesStrip />
-        <CategoriesSection categories={categories} />
         <PhilosophySection />
+        <BusinessPhotoSpaces />
         <FeaturedSection
           title="Destacados"
           subtitle="Selección especial"
