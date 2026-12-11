@@ -22,7 +22,7 @@ export type ReviewProduct = {
   image: string | null
 }
 
-type Estado = "pendientes" | "revisados" | "todos"
+type Estado = "pendientes" | "sinprecio" | "revisados" | "todos"
 
 const SIN_CATEGORIA = "__sin__"
 const TODAS = "__todas__"
@@ -58,11 +58,13 @@ export function ReviewList({
   const total = items.length
   const pendientes = items.filter((p) => !p.revisado).length
   const sinCategoria = items.filter((p) => !p.categoryId).length
+  const sinPrecio = items.filter((p) => p.price <= 0).length
 
   const filtrados = useMemo(() => {
     const q = normalizar(busqueda.trim())
     return items.filter((p) => {
       if (estado === "pendientes" && p.revisado) return false
+      if (estado === "sinprecio" && p.price > 0) return false
       if (estado === "revisados" && !p.revisado) return false
       if (categoria === SIN_CATEGORIA && p.categoryId) return false
       if (categoria !== TODAS && categoria !== SIN_CATEGORIA && p.categoryId !== categoria) return false
@@ -100,6 +102,9 @@ export function ReviewList({
         </span>
         <span>
           <strong className="font-normal text-foreground">{sinCategoria}</strong> sin categoría
+        </span>
+        <span>
+          <strong className="font-normal text-foreground">{sinPrecio}</strong> sin precio
         </span>
       </div>
 
@@ -143,6 +148,7 @@ export function ReviewList({
             onChange={(e) => cambiarFiltro(setEstado, e.target.value as Estado)}
           >
             <option value="pendientes">Por revisar</option>
+            <option value="sinprecio">Sin precio ({sinPrecio})</option>
             <option value="revisados">Ya revisados</option>
             <option value="todos">Todos</option>
           </select>

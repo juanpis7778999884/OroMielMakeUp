@@ -60,9 +60,9 @@ export default async function ProductReviewPage() {
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl font-light text-foreground">Revisión rápida</h1>
+          <h1 className="font-serif text-2xl font-light text-foreground">Modificador rápido</h1>
           <p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">
-            Mira la foto, corrige nombre, categoría, precio y cantidad, y pulsa Enter para guardar y pasar al siguiente.
+            Todo en una sola pantalla: corrige nombre, categoría, precio y cantidad, y pulsa Enter para guardar y pasar al siguiente.
           </p>
         </div>
         <Button variant="outline" render={<Link href="/admin/productos" />}>

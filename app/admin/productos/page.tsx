@@ -35,10 +35,7 @@ export default async function AdminProductsPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" render={<Link href="/admin/productos/revision" />}>
-            Revisión rápida
-          </Button>
-          <Button variant="outline" render={<Link href="/admin/productos/precios" />}>
-            Precios rápidos
+            Modificador rápido
           </Button>
           <Button render={<Link href="/admin/productos/nuevo" />}>
             <Plus className="size-4" strokeWidth={1.5} />
