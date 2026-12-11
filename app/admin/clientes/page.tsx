@@ -16,7 +16,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
   const enriched = (customers ?? []).map(customer => {
     const validOrders = (customer.orders ?? []).filter((order: any) => order.status !== "cancelado")
     const spent = validOrders.reduce((sum: number, order: any) => sum + Number(order.total ?? 0), 0)
-    const last = validOrders.map((order: any) => order.created_at).sort().at(-1) ?? customer.last_order_at
+    const orderedDates = validOrders.map((order: any) => order.created_at).sort()\n    const last = orderedDates[orderedDates.length - 1] ?? customer.last_order_at
     const days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : 99999
     const group = validOrders.length >= 5 ? "frecuente" : validOrders.length >= 2 ? "recurrente" : days > 90 ? "inactivo" : "nuevo"
     return { ...customer, orderCount: validOrders.length, spent, group, last }
