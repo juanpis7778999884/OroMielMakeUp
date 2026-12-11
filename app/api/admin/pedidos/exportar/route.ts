@@ -28,11 +28,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Selecciona un rango de fechas válido." }, { status: 400 })
   }
 
-  const endExclusive = new Date(Date.parse(end! + "T00:00:00Z") + 86400000).toISOString()
+  // Colombia uses UTC-5: include each selected local calendar day in full.\n  const startInclusive = start! + "T05:00:00.000Z"\n  const endExclusive = new Date(Date.parse(end! + "T05:00:00.000Z") + 86400000).toISOString()
   const { data: orders, error } = await supabase
     .from("orders")
     .select("order_number, created_at, updated_at, status, customer_name, customer_phone, delivery_method, department, city, neighborhood, address, reference, notes, subtotal, shipping_cost, total, payment_method, payment_status, cancellation_reason, cancelled_at, confirmed_at, delivered_at, archived_at, order_items(product_name, quantity, unit_price, line_total)")
-    .gte("created_at", start! + "T00:00:00.000Z")
+    .gte("created_at", startInclusive)
     .lt("created_at", endExclusive)
     .order("created_at", { ascending: true })
 
