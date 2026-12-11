@@ -5,8 +5,8 @@ export async function POST(request: Request) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: "No autorizado." }, { status: 401 })
-  const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin")
-  if (adminError || !isAdmin) return NextResponse.json({ error: "No tienes permisos." }, { status: 403 })
+  const { data: canManageInventory, error: permissionError } = await supabase.rpc("admin_has_permission", { p_permission: "manage_inventory" })
+  if (permissionError || !canManageInventory) return NextResponse.json({ error: "No tienes permiso para gestionar inventario." }, { status: 403 })
 
   const body = await request.json().catch(() => null)
   const productId = body?.productId
