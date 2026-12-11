@@ -111,9 +111,9 @@ begin
       select product_id, quantity from public.order_items
       where order_id = new.id and product_id is not null
     loop
-      select stock into v_before from public.products where id = v_item.product_id;
+      select stock into v_after from public.products where id = v_item.product_id;
       if found then
-        v_after := v_before + v_item.quantity;
+        v_before := v_after - v_item.quantity;
         insert into public.inventory_movements(
           product_id, quantity_change, stock_before, stock_after,
           movement_type, reason, order_id, created_by
