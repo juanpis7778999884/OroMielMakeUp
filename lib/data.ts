@@ -70,6 +70,8 @@ export async function getNewArrivals(limit = 8): Promise<Product[]> {
     const { data } = await supabase
       .from('products')
       .select(PRODUCT_SELECT)
+      .neq('status', 'agotado')
+      .gt('stock', 0)
       .order('created_at', { ascending: false })
       .limit(limit)
     return (data as Product[]) ?? []
@@ -103,7 +105,6 @@ export async function getCatalogProducts(
       .from('products')
       .select(PRODUCT_SELECT, { count: 'exact' })
 
-    // Only show available products in the public catalog
     query = query.neq('status', 'agotado').gt('stock', 0)
 
     if (filters.category && filters.category !== 'todos') {
