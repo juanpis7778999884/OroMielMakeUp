@@ -85,6 +85,8 @@ declare
   v_old_status text;
   v_item record;
   v_reason text;
+  v_shipping_cost numeric(12,2);
+  v_payment_method text;
 begin
   if not public.is_admin() then
     raise exception 'No autorizado';
@@ -94,7 +96,8 @@ begin
     raise exception 'Estado inválido';
   end if;
 
-  select status into v_old_status
+  select status, shipping_cost, payment_method
+    into v_old_status, v_shipping_cost, v_payment_method
   from public.orders
   where id = p_order_id
   for update;
@@ -124,6 +127,15 @@ begin
     end if;
   else
     v_reason := null;
+  end if;
+
+  if v_old_status = 'nuevo' and p_status = 'confirmado' then
+    if v_shipping_cost is null then
+      raise exception 'Primero registra el costo de envío (usa 0 si es gratuito)';
+    end if;
+    if v_payment_method is null then
+      raise exception 'Primero selecciona el método de pago';
+    end if;
   end if;
 
   if v_old_status = 'nuevo' and p_status not in ('confirmado','cancelado') then
