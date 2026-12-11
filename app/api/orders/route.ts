@@ -80,6 +80,10 @@ export async function PATCH(request: Request) {
         p_status: body.status,
         p_cancellation_reason: typeof body.cancellationReason === "string" ? body.cancellationReason : null,
       } as never)
+    } else if (body.action === "archive") {
+      result = await supabase.rpc("admin_archive_order", {
+        p_order_id: body.orderId,
+      } as never)
     } else if (body.action === "shipping") {
       const cost = Number(body.shippingCost)
       if (!Number.isFinite(cost) || cost < 0 || cost > 10000000) {
