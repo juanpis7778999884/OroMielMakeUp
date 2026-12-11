@@ -94,9 +94,6 @@ begin
     raise exception 'La entrega local requiere barrio y destino en El Carmen de Chucurí, Santander';
   end if;
 
-  if p_delivery_method = 'national' and lower(trim(p_city)) = 'el carmen de chucuri' then
-    raise exception 'Selecciona entrega local para El Carmen de Chucurí';
-  end if;
 
   for v_item in select value from jsonb_array_elements(p_items)
   loop
@@ -173,14 +170,18 @@ begin
   select status into v_old_status from public.orders where id = p_order_id for update;
   if not found then raise exception 'Pedido no encontrado'; end if;
 
-  if v_old_status <> 'confirmado' and p_status = 'confirmado' then
+  if v_old_status = 'nuevo' and p_status not in ('confirmado','cancelado') then
+    raise exception 'Primero debes confirmar el pedido';
+  end if;
+
+  if (v_old_status = 'nuevo' or v_old_status = 'cancelado') and p_status = 'confirmado' then
     for v_item in select product_id, quantity from public.order_items where order_id = p_order_id and product_id is not null
     loop
       update public.products set stock = stock - v_item.quantity
       where id = v_item.product_id and stock >= v_item.quantity;
       if not found then raise exception 'Stock insuficiente para confirmar el pedido'; end if;
     end loop;
-  elsif v_old_status = 'confirmado' and p_status = 'cancelado' then
+  elsif v_old_status in ('confirmado','preparando','enviado','entregado') and p_status = 'cancelado' then
     for v_item in select product_id, quantity from public.order_items where order_id = p_order_id and product_id is not null
     loop
       update public.products set stock = stock + v_item.quantity
