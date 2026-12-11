@@ -128,7 +128,7 @@ begin
   if tg_op = 'DELETE' then return old; end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists trg_audit_products on public.products;
 create trigger trg_audit_products after update on public.products for each row execute function public.capture_admin_audit();
