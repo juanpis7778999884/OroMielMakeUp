@@ -290,6 +290,20 @@ create policy "Admins can manage customers" on public.customers for all
   using (public.admin_has_permission('manage_customers'))
   with check (public.admin_has_permission('manage_customers'));
 
+-- Limitar también la configuración comercial al equipo de catálogo/propietarios.
+drop policy if exists "Admins can manage promotions" on public.promotions;
+create policy "Admins can manage promotions" on public.promotions for all
+  using (public.admin_has_permission('manage_catalog'))
+  with check (public.admin_has_permission('manage_catalog'));
+drop policy if exists "Admins can manage testimonials" on public.testimonials;
+create policy "Admins can manage testimonials" on public.testimonials for all
+  using (public.admin_has_permission('manage_catalog'))
+  with check (public.admin_has_permission('manage_catalog'));
+drop policy if exists "Admins can update settings" on public.settings;
+create policy "Admins can update settings" on public.settings for all
+  using (public.admin_has_permission('manage_catalog'))
+  with check (public.admin_has_permission('manage_catalog'));
+
 -- Permisos de pedidos e inventario: las consultas siguen siendo visibles para admins;
 -- las operaciones sensibles se validan dentro de las funciones RPC.
 create or replace function public.admin_adjust_product_stock(
