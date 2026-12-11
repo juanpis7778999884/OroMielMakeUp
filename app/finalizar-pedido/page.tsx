@@ -1,11 +1,13 @@
 import Link from "next/link"
 import { BrandLogo } from "@/components/brand-logo"
 import { CheckoutForm } from "@/components/checkout/checkout-form"
+import { CartProvider } from "@/components/cart/cart-provider"
 
 export const metadata = { title: "Finalizar pedido | Oromiel Makeup" }
 
 export default function CheckoutPage() {
   return (
+    <CartProvider>
     <main className="min-h-screen bg-[#f8f5ef]">
       <header className="border-b border-border/60 bg-background px-5 py-4">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
@@ -22,5 +24,6 @@ export default function CheckoutPage() {
         <CheckoutForm/>
       </div>
     </main>
+    </CartProvider>
   )
 }
