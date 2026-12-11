@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
 import { OrderStatusControl } from "@/components/admin/order-status-control"
 import { OrderCommercialControls } from "@/components/admin/order-commercial-controls"
+import { ArchiveOrderControl } from "@/components/admin/archive-order-control"
 
 export const revalidate = 0
 
@@ -18,6 +19,7 @@ export default async function AdminOrdersPage() {
     .from("orders")
     .select("*, order_items(id, product_name, quantity, unit_price, line_total)")
     .neq("status", "cancelado")
+    .is("archived_at", null)
     .order("created_at", { ascending: false })
     .limit(100)
 
@@ -34,9 +36,14 @@ export default async function AdminOrdersPage() {
           <h1 className="font-serif text-3xl font-light sm:text-4xl">Pedidos</h1>
           <p className="mt-2 text-sm text-muted-foreground">Administra las compras y coordina cada entrega.</p>
         </div>
-        <Link href="/admin/pedidos/cancelados" className="inline-flex items-center gap-2 border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:text-foreground">
-          <Archive className="size-4"/> Historial de cancelados
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/pedidos/archivados" className="inline-flex items-center gap-2 border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:text-foreground">
+            <Archive className="size-4"/> Pedidos archivados
+          </Link>
+          <Link href="/admin/pedidos/cancelados" className="inline-flex items-center gap-2 border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:text-foreground">
+            <Archive className="size-4"/> Historial de cancelados
+          </Link>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -68,7 +75,10 @@ export default async function AdminOrdersPage() {
                     <div className="flex flex-wrap items-center gap-2"><h2 className="font-serif text-xl">{order.order_number}</h2><span className="border border-border/70 px-2 py-1 text-[0.62rem] uppercase tracking-wide text-muted-foreground">{statusLabels[order.status] ?? order.status}</span></div>
                     <p className="mt-1 text-xs text-muted-foreground">{date.toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" })}</p>
                   </div>
-                  <OrderStatusControl orderId={order.id} status={order.status}/>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <OrderStatusControl orderId={order.id} status={order.status}/>
+                    {order.status === "enviado" && <ArchiveOrderControl orderId={order.id}/>}
+                  </div>
                 </div>
                 <div className="grid gap-5 p-4 sm:grid-cols-[1fr_1fr_auto] sm:p-6">
                   <div>
