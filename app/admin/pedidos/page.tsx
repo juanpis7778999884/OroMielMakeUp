@@ -37,6 +37,9 @@ export default async function AdminOrdersPage() {
           <p className="mt-2 text-sm text-muted-foreground">Administra las compras y coordina cada entrega.</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link href="/admin/pedidos/reportes" className="inline-flex items-center gap-2 border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:text-foreground">
+            <ClipboardList className="size-4"/> Exportar a Excel
+          </Link>
           <Link href="/admin/pedidos/archivados" className="inline-flex items-center gap-2 border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:text-foreground">
             <Archive className="size-4"/> Pedidos archivados
           </Link>
