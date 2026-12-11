@@ -23,9 +23,9 @@ export default async function AdminOrdersPage() {
     .order("created_at", { ascending: false })
     .limit(100)
 
-  const { count: newCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "nuevo")
-  const { count: preparingCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["confirmado", "preparando"])
-  const { count: shippedCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "enviado")
+  const { count: newCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "nuevo").is("archived_at", null)
+  const { count: preparingCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["confirmado", "preparando"]).is("archived_at", null)
+  const { count: shippedCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "enviado").is("archived_at", null)
 
   return (
     <div className="space-y-7">
