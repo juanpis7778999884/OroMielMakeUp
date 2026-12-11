@@ -170,11 +170,20 @@ begin
   select status into v_old_status from public.orders where id = p_order_id for update;
   if not found then raise exception 'Pedido no encontrado'; end if;
 
+  if (v_old_status = 'entregado' or v_old_status = 'cancelado') then
+    raise exception 'Este pedido ya está cerrado';
+  end if;
   if v_old_status = 'nuevo' and p_status not in ('confirmado','cancelado') then
     raise exception 'Primero debes confirmar el pedido';
+  elsif v_old_status = 'confirmado' and p_status not in ('preparando','cancelado') then
+    raise exception 'Desde confirmado puedes pasar a preparación o cancelar';
+  elsif v_old_status = 'preparando' and p_status not in ('enviado','cancelado') then
+    raise exception 'Desde preparación puedes marcar como enviado o cancelar';
+  elsif v_old_status = 'enviado' and p_status not in ('entregado','cancelado') then
+    raise exception 'Desde enviado puedes marcar como entregado o cancelar';
   end if;
 
-  if (v_old_status = 'nuevo' or v_old_status = 'cancelado') and p_status = 'confirmado' then
+  if v_old_status = 'nuevo' and p_status = 'confirmado' then
     for v_item in select product_id, quantity from public.order_items where order_id = p_order_id and product_id is not null
     loop
       update public.products set stock = stock - v_item.quantity
