@@ -40,8 +40,9 @@ export function CheckoutForm() {
       const result = await response.json()
       if (!response.ok || !result.ok) throw new Error(result.error || "No se pudo registrar el pedido.")
 
-      const lines = items.map(({ product, quantity }) =>
-        `• ${product.name} x${quantity} — ${formatPrice(product.price * quantity)}`)
+      const orderItems = Array.isArray(result.order.items) ? result.order.items : []
+      const lines = orderItems.map((item: { product_name: string; quantity: number; line_total: number }) =>
+        `• ${item.product_name} x${item.quantity} — ${formatPrice(Number(item.line_total))}`)
       const delivery = deliveryMethod === "local"
         ? `Entrega local · El Carmen de Chucurí\nBarrio: ${neighborhood}\nDirección: ${address}`
         : `Envío nacional\nDestino: ${city}, ${department}\nDirección: ${address}`
