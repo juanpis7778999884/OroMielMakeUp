@@ -107,7 +107,7 @@ export function CheckoutForm() {
             }} icon={<MapPin className="size-5"/>} title="Entrega local" detail="Zona urbana de El Carmen de Chucurí"/>
             <DeliveryOption active={deliveryMethod === "national"} onClick={() => {
               setDeliveryMethod("national"); setDepartment(""); setCity("")
-            }} icon={<Truck className="size-5"/>} title="Envío a otra ciudad" detail="Fuera de El Carmen de Chucurí"/>
+            }} icon={<Truck className="size-5"/>} title="Envío fuera de zona urbana" detail="Veredas y destinos fuera del casco urbano"/>
           </div>
 
           {deliveryMethod === "local" ? (
