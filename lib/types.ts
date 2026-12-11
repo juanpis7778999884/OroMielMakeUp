@@ -34,6 +34,7 @@ export type Product = {
   status: ProductStatus;
   is_featured: boolean;
   is_bestseller: boolean;
+  revisado: boolean;
   views: number;
   whatsapp_clicks: number;
   created_at: string;
@@ -104,7 +105,7 @@ export type ActivityLog = {
 
 export type CategoryInsert = Omit<Category, "id" | "created_at">;
 
-export type ProductInsert = Omit<Product, "id" | "created_at" | "updated_at" | "views" | "whatsapp_clicks" | "category" | "product_images">;
+export type ProductInsert = Omit<Product, "id" | "created_at" | "updated_at" | "views" | "whatsapp_clicks" | "category" | "product_images" | "revisado"> & { revisado?: boolean };
 
 export type ProductImageInsert = Omit<ProductImage, "id">;
 

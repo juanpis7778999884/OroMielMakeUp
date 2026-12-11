@@ -262,3 +262,71 @@ export async function publishProduct(
   revalidatePath("/")
   return { ok: true }
 }
+
+// ── Revisión rápida (nombre / categoría / revisado) ─────────
+
+export type ReviewInput = {
+  name?: string
+  categoryId?: string | null
+  revisado?: boolean
+}
+
+export async function reviewProduct(
+  id: string,
+  input: ReviewInput,
+): Promise<{ ok: true; slug: string } | { ok: false; error: string }> {
+  if (!id) return { ok: false, error: "ID de producto faltante." }
+
+  const supabase = await createClient()
+  const { data: existing, error: readErr } = await supabase
+    .from("products")
+    .select("name, slug")
+    .eq("id", id)
+    .single()
+
+  if (readErr || !existing) {
+    return { ok: false, error: readErr?.message || "Producto no encontrado." }
+  }
+
+  const patch: Record<string, unknown> = {}
+  let slug = existing.slug as string
+
+  if (input.name !== undefined) {
+    const name = input.name.trim().slice(0, 120)
+    if (!name) return { ok: false, error: "El nombre no puede quedar vacío." }
+    if (name !== existing.name) {
+      patch.name = name
+      // El enlace público sigue al nombre (la tienda aún no está abierta al público)
+      slug = await uniqueSlug(name, id)
+      patch.slug = slug
+    }
+  }
+
+  if (input.categoryId !== undefined) {
+    patch.category_id = input.categoryId || null
+  }
+
+  if (input.revisado !== undefined) {
+    patch.revisado = input.revisado
+  }
+
+  if (Object.keys(patch).length === 0) return { ok: true, slug }
+
+  const { error } = await supabase.from("products").update(patch).eq("id", id)
+  if (error) {
+    const falta = /revisado/i.test(error.message)
+    return {
+      ok: false,
+      error: falta
+        ? "Falta la columna 'revisado'. Ejecuta la migración SQL en Supabase."
+        : error.message,
+    }
+  }
+
+  revalidatePath("/admin/productos")
+  revalidatePath("/catalogo")
+  revalidatePath(`/producto/${existing.slug}`)
+  if (slug !== existing.slug) revalidatePath(`/producto/${slug}`)
+  revalidatePath("/")
+  return { ok: true, slug }
+}
