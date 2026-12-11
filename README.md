@@ -32,3 +32,20 @@ insert into public.admins (user_id)
 
 Vercel, con las variables `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 El gestor de paquetes es **pnpm** (`pnpm-lock.yaml`).
+
+## Automatizaciones, auditoría y seguridad (Fases 8 y 9)
+
+Después de las migraciones anteriores, ejecuta en Supabase SQL Editor:
+
+`supabase/migrations/20261211000400_automation_audit_security.sql`
+
+Incluye:
+- Notificaciones internas al registrar pedidos y al cruzar el umbral de inventario.
+- Recordatorios diarios de pedidos detenidos y clientes inactivos, generados al abrir el centro de notificaciones.
+- Auditoría de cambios en precios, existencias, pedidos y perfiles CRM.
+- Roles: propietario, gerente, pedidos/clientes, inventario, catálogo y solo lectura.
+- Validaciones de permisos en endpoints, políticas RLS y operaciones sensibles de base de datos.
+
+Para agregar un administrador: crea primero su usuario en Supabase Authentication > Users y luego, desde **Admin > Seguridad y permisos**, asígnale su UUID y rol. La migración asigna el rol de propietario a los administradores que ya existían para conservar el acceso actual.
+
+Las alertas se muestran dentro del panel. No se envían correos ni SMS: para eso se necesitaría configurar un proveedor externo y sus credenciales.
