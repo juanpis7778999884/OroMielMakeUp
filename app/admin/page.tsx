@@ -38,6 +38,8 @@ export default async function AdminDashboardPage() {
     { data: recentProducts },
     { data: topViewed },
     { data: topClicked },
+    { data: salesOrders },
+    { data: recentOrders },
   ] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("categories").select("id", { count: "exact", head: true }),
@@ -61,7 +63,32 @@ export default async function AdminDashboardPage() {
       .select("id, name, slug, whatsapp_clicks, product_images(url, sort_order)")
       .order("whatsapp_clicks", { ascending: false })
       .limit(5),
+    supabase
+      .from("orders")
+      .select("id, order_number, status, total, created_at, customer_name, order_items(product_name, quantity)")
+      .gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString())
+      .neq("status", "cancelado")
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    supabase
+      .from("orders")
+      .select("id, order_number, status, total, created_at, customer_name")
+      .order("created_at", { ascending: false })
+      .limit(5),
   ])
+
+  const periodOrders = salesOrders ?? []
+  const revenue30 = periodOrders.reduce((sum, order) => sum + Number(order.total ?? 0), 0)
+  const pendingOrders = periodOrders.filter(order => ["nuevo", "confirmado", "preparando"].includes(order.status)).length
+  const deliveredOrders = periodOrders.filter(order => order.status === "entregado").length
+  const soldProducts = new Map<string, number>()
+  for (const order of periodOrders) {
+    for (const item of order.order_items ?? []) {
+      soldProducts.set(item.product_name, (soldProducts.get(item.product_name) ?? 0) + Number(item.quantity ?? 0))
+    }
+  }
+  const bestSelling = [...soldProducts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
+  const maxSold = Math.max(1, ...bestSelling.map(([, quantity]) => quantity))
 
   const products = totalProducts ?? 0
   const categories = totalCategories ?? 0
@@ -146,6 +173,49 @@ export default async function AdminDashboardPage() {
           label={topClicked?.[0]?.name}
         />
       </div>
+
+      {/* Sales overview */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-serif text-xl font-normal text-foreground">Rendimiento de ventas</h2>
+            <p className="mt-1 text-xs font-light text-muted-foreground">Actividad de los últimos 30 días · pedidos no cancelados</p>
+          </div>
+          <Link href="/admin/pedidos" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Ver pedidos <ArrowRight className="size-3.5"/></Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Ventas registradas</p><p className="mt-2 font-serif text-2xl">{formatPrice(revenue30)}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">Suma de pedidos no cancelados</p></CardContent></Card>
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Pedidos recibidos</p><p className="mt-2 font-serif text-2xl">{periodOrders.length}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">Últimos 30 días</p></CardContent></Card>
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Por gestionar</p><p className="mt-2 font-serif text-2xl">{pendingOrders}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">Nuevos, confirmados o preparando</p></CardContent></Card>
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Entregados</p><p className="mt-2 font-serif text-2xl">{deliveredOrders}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">Últimos 30 días</p></CardContent></Card>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <Card>
+            <CardHeader className="border-b border-border/20 px-5 py-4"><CardTitle className="font-serif text-base font-normal">Productos más vendidos</CardTitle></CardHeader>
+            <CardContent className="space-y-5 p-5">
+              {bestSelling.length ? bestSelling.map(([name, quantity], index) => (
+                <div key={name} className="space-y-2">
+                  <div className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 truncate text-foreground">{index + 1}. {name}</span><span className="shrink-0 tabular-nums text-muted-foreground">{quantity} uds.</span></div>
+                  <div className="h-2 overflow-hidden bg-secondary"><div className="h-full bg-foreground/75" style={{ width: `${(quantity / maxSold) * 100}%` }}/></div>
+                </div>
+              )) : <p className="py-6 text-center text-xs text-muted-foreground">Todavía no hay ventas de productos en este periodo.</p>}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="border-b border-border/20 px-5 py-4"><CardTitle className="font-serif text-base font-normal">Pedidos recientes</CardTitle></CardHeader>
+            <CardContent className="p-0">
+              {recentOrders?.length ? <div className="divide-y divide-border/20">
+                {recentOrders.map(order => (
+                  <Link key={order.id} href="/admin/pedidos" className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-foreground/[0.02]">
+                    <div className="min-w-0"><p className="truncate text-xs text-foreground">{order.order_number}</p><p className="mt-1 truncate text-[0.7rem] text-muted-foreground">{order.customer_name}</p></div>
+                    <div className="shrink-0 text-right"><p className="text-xs tabular-nums">{formatPrice(order.total)}</p><p className="mt-1 text-[0.65rem] text-muted-foreground">{order.status}</p></div>
+                  </Link>
+                ))}
+              </div> : <p className="px-5 py-10 text-center text-xs text-muted-foreground">Aún no hay pedidos registrados.</p>}
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       {/* Two-column: Recent + Top products */}
       <div className="grid gap-6 lg:grid-cols-2">
