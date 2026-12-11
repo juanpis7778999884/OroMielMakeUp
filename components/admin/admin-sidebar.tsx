@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   LayoutDashboard,
   Package,
+  Boxes,
   ShoppingCart,
   Archive,
   Tag,
@@ -23,6 +24,7 @@ const links = [
   { href: "/admin/pedidos/archivados", label: "Pedidos archivados", icon: Archive },
   { href: "/admin/pedidos/cancelados", label: "Pedidos cancelados", icon: Archive },
   { href: "/admin/productos", label: "Productos", icon: Package },
+  { href: "/admin/inventario", label: "Inventario", icon: Boxes },
   { href: "/admin/productos/revision", label: "Modificador rápido", icon: Zap },
   { href: "/admin/categorias", label: "Categorías", icon: Tag },
   { href: "/admin/promociones", label: "Promociones", icon: ImageIcon },
@@ -47,6 +49,8 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
               ? pathname === href
               : href === "/admin/productos"
                 ? pathname.startsWith(href) && !pathname.startsWith("/admin/productos/revision")
+                : href === "/admin/inventario"
+                  ? pathname.startsWith(href)
                 : pathname.startsWith(href)
           return (
             <Link
