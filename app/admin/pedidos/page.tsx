@@ -1,14 +1,15 @@
 import Link from "next/link"
-import { ArrowLeft, ClipboardList, MapPin, Truck, MessageCircle } from "lucide-react"
+import { ArrowLeft, ClipboardList, MapPin, Truck, MessageCircle, Archive } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
 import { OrderStatusControl } from "@/components/admin/order-status-control"
+import { OrderCommercialControls } from "@/components/admin/order-commercial-controls"
 
 export const revalidate = 0
 
 const statusLabels: Record<string, string> = {
-  nuevo: "Nuevo", confirmado: "Confirmado", preparando: "En preparación",
-  enviado: "Enviado", entregado: "Entregado", cancelado: "Cancelado",
+  nuevo: "Pendiente", confirmado: "Confirmado", preparando: "En proceso",
+  enviado: "Enviado", entregado: "Entregado",
 }
 
 export default async function AdminOrdersPage() {
@@ -16,6 +17,7 @@ export default async function AdminOrdersPage() {
   const { data: orders, error } = await supabase
     .from("orders")
     .select("*, order_items(id, product_name, quantity, unit_price, line_total)")
+    .neq("status", "cancelado")
     .order("created_at", { ascending: false })
     .limit(100)
 
@@ -32,22 +34,24 @@ export default async function AdminOrdersPage() {
           <h1 className="font-serif text-3xl font-light sm:text-4xl">Pedidos</h1>
           <p className="mt-2 text-sm text-muted-foreground">Administra las compras y coordina cada entrega.</p>
         </div>
-        <div className="flex items-center gap-2 border border-border/60 px-3 py-2 text-xs text-muted-foreground"><ClipboardList className="size-4"/> Últimos 100 pedidos</div>
+        <Link href="/admin/pedidos/cancelados" className="inline-flex items-center gap-2 border border-border/60 px-3 py-2 text-xs text-muted-foreground hover:text-foreground">
+          <Archive className="size-4"/> Historial de cancelados
+        </Link>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Metric label="Por revisar" value={newCount ?? 0} detail="Pedidos recién registrados"/>
+        <Metric label="Pendientes" value={newCount ?? 0} detail="Pedidos recién registrados"/>
         <Metric label="En proceso" value={preparingCount ?? 0} detail="Confirmados o preparando"/>
         <Metric label="Enviados" value={shippedCount ?? 0} detail="En camino al cliente"/>
       </div>
 
       {error ? (
-        <div className="border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">No se pudieron cargar los pedidos. Comprueba que ejecutaste la migración de Supabase.</div>
+        <div className="border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">No se pudieron cargar los pedidos. Comprueba la migración de gestión de pedidos.</div>
       ) : !orders?.length ? (
         <div className="border border-border/60 bg-background px-6 py-16 text-center">
           <ClipboardList className="mx-auto size-9 text-muted-foreground/40"/>
-          <h2 className="mt-4 font-serif text-2xl font-light">Todavía no hay pedidos</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Cuando un cliente finalice su compra, aparecerá aquí automáticamente.</p>
+          <h2 className="mt-4 font-serif text-2xl font-light">Todavía no hay pedidos activos</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Los pedidos cancelados se conservan en el historial.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -81,9 +85,10 @@ export default async function AdminOrdersPage() {
                     {order.notes && <p className="mt-2 text-xs text-muted-foreground">Nota: {order.notes}</p>}
                   </div>
                   <div className="sm:text-right">
-                    <p className="text-[0.62rem] tracking-[0.16em] uppercase text-muted-foreground">Total productos</p>
+                    <p className="text-[0.62rem] tracking-[0.16em] uppercase text-muted-foreground">Total del pedido</p>
                     <p className="mt-1 font-serif text-2xl">{formatPrice(order.total)}</p>
-                    <p className="text-xs text-muted-foreground">Envío: por confirmar</p>
+                    <p className="text-xs text-muted-foreground">Productos: {formatPrice(order.subtotal)}</p>
+                    <p className="text-xs text-muted-foreground">Envío: {order.shipping_cost === null ? "Por cotizar" : formatPrice(order.shipping_cost)}</p>
                   </div>
                 </div>
                 <div className="border-t border-border/50 px-4 py-4 sm:px-6">
@@ -94,6 +99,14 @@ export default async function AdminOrdersPage() {
                     ))}
                   </div>
                 </div>
+                <OrderCommercialControls
+                  orderId={order.id}
+                  subtotal={Number(order.subtotal)}
+                  shippingCost={order.shipping_cost === null ? null : Number(order.shipping_cost)}
+                  paymentMethod={order.payment_method}
+                  paymentStatus={order.payment_status}
+                  locked={["enviado","entregado","cancelado"].includes(order.status)}
+                />
               </article>
             )
           })}

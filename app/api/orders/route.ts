@@ -63,17 +63,47 @@ export async function PATCH(request: Request) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: "No autorizado." }, { status: 401 })
 
+    const { data: isAdmin, error: adminError } = await supabase.rpc("is_admin")
+    if (adminError || !isAdmin) return NextResponse.json({ error: "No tienes permisos de administrador." }, { status: 403 })
+
     const body = await request.json()
     if (typeof body?.orderId !== "string" || !UUID_RE.test(body.orderId) ||
-        typeof body?.status !== "string") {
+        typeof body?.action !== "string") {
       return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 })
     }
 
-    const { error } = await supabase.rpc("admin_update_order_status", {
-      p_order_id: body.orderId,
-      p_status: body.status,
-    } as never)
-    if (error) return NextResponse.json({ error: error.message }, { status: 403 })
+    let result
+    if (body.action === "status") {
+      if (typeof body.status !== "string") return NextResponse.json({ error: "Estado inválido." }, { status: 400 })
+      result = await supabase.rpc("admin_update_order_status", {
+        p_order_id: body.orderId,
+        p_status: body.status,
+        p_cancellation_reason: typeof body.cancellationReason === "string" ? body.cancellationReason : null,
+      } as never)
+    } else if (body.action === "shipping") {
+      const cost = Number(body.shippingCost)
+      if (!Number.isFinite(cost) || cost < 0 || cost > 10000000) {
+        return NextResponse.json({ error: "El costo de envío no es válido." }, { status: 400 })
+      }
+      result = await supabase.rpc("admin_update_order_shipping", {
+        p_order_id: body.orderId,
+        p_shipping_cost: cost,
+      } as never)
+    } else if (body.action === "payment") {
+      if (!["efectivo", "transferencia"].includes(body.paymentMethod) ||
+          !["pendiente", "reportado", "verificado", "rechazado"].includes(body.paymentStatus)) {
+        return NextResponse.json({ error: "Datos de pago inválidos." }, { status: 400 })
+      }
+      result = await supabase.rpc("admin_update_order_payment", {
+        p_order_id: body.orderId,
+        p_payment_method: body.paymentMethod,
+        p_payment_status: body.paymentStatus,
+      } as never)
+    } else {
+      return NextResponse.json({ error: "Acción no reconocida." }, { status: 400 })
+    }
+
+    if (result.error) return NextResponse.json({ error: result.error.message }, { status: 400 })
     return NextResponse.json({ ok: true })
   } catch {
     return NextResponse.json({ error: "No se pudo actualizar el pedido." }, { status: 500 })

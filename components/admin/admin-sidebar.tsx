@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Package,
   ShoppingCart,
+  Archive,
   Tag,
   ImageIcon,
   Settings,
@@ -19,6 +20,7 @@ import { logout } from "@/lib/actions/auth"
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingCart },
+  { href: "/admin/pedidos/cancelados", label: "Pedidos cancelados", icon: Archive },
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/productos/revision", label: "Modificador rápido", icon: Zap },
   { href: "/admin/categorias", label: "Categorías", icon: Tag },
@@ -40,8 +42,8 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
       <nav className="flex-1 space-y-0.5 px-3 py-4">
         {links.map(({ href, label, icon: Icon }) => {
           const active =
-            href === "/admin"
-              ? pathname === "/admin"
+            href === "/admin" || href === "/admin/pedidos"
+              ? pathname === href
               : href === "/admin/productos"
                 ? pathname.startsWith(href) && !pathname.startsWith("/admin/productos/revision")
                 : pathname.startsWith(href)
