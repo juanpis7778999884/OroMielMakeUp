@@ -48,7 +48,7 @@ export default function OrderReportsPage() {
         <Link href="/admin/pedidos" className="mb-3 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5"/> Volver a pedidos</Link>
         <p className="text-[0.62rem] tracking-[0.2em] uppercase text-gold">Informes de tienda</p>
         <h1 className="font-serif text-3xl font-light sm:text-4xl">Exportar pedidos</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Descarga los pedidos de cualquier periodo y ábrelos en Excel.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Descarga un libro de Excel con formato profesional y filtros listos para usar.</p>
       </div>
 
       <section className="space-y-5 border border-border/60 bg-background p-5 sm:p-7">
@@ -68,10 +68,10 @@ export default function OrderReportsPage() {
           <label className="space-y-2 text-xs text-muted-foreground">Hasta<input type="date" value={end} min={start || undefined} onChange={event => {setEnd(event.target.value);setPeriod("custom")}} className="block w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"/></label>
         </div>
         <a href={downloadUrl} aria-disabled={!valid} onClick={event => {if(!valid) event.preventDefault()}} className={`inline-flex min-h-11 items-center gap-2 px-5 text-sm ${valid ? "bg-foreground text-background hover:opacity-90" : "pointer-events-none bg-secondary text-muted-foreground"}`}>
-          <Download className="size-4"/> Descargar reporte para Excel
+          <Download className="size-4"/> Descargar archivo Excel (.xlsx)
         </a>
         {!valid && <p className="text-xs text-destructive">Revisa el rango de fechas seleccionado.</p>}
-        <p className="text-xs leading-relaxed text-muted-foreground">El archivo se descarga en formato CSV UTF-8 compatible con Excel. Cada producto ocupa una fila y los datos del pedido se repiten para facilitar filtros y tablas dinámicas.</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">Se genera un archivo .xlsx real con encabezados destacados, filtros, primera fila de datos congelada, columnas ajustadas y valores en pesos colombianos. Cada producto ocupa una fila para facilitar el análisis.</p>
       </section>
     </div>
   )
