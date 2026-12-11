@@ -71,7 +71,7 @@ export function CategoriesSection({ categories }: { categories: Category[] }) {
                   <h3 className="font-serif text-3xl font-light leading-none text-background sm:text-[2.75rem]">
                     {cat.name}
                   </h3>
-                  <p className="mt-3 max-w-xs translate-y-1 text-[0.8rem] font-light leading-relaxed text-background/70 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                  <p className="mt-3 max-w-xs text-[0.8rem] font-light leading-relaxed text-background/75 opacity-100 transition-all duration-500 sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
                     {categoryBlurbs[cat.slug] || "Descubre nuestra selección."}
                   </p>
                 </div>
