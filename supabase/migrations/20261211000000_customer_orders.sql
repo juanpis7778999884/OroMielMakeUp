@@ -73,10 +73,15 @@ begin
      or length(trim(coalesce(p_address,''))) < 5
      or length(trim(coalesce(p_city,''))) < 3
      or length(trim(coalesce(p_department,''))) < 3
-     or jsonb_typeof(p_items) <> 'array'
-     or jsonb_array_length(p_items) < 1
-     or jsonb_array_length(p_items) > 30 then
+     then
     raise exception 'Datos del pedido incompletos o inválidos';
+  end if;
+
+  if jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception 'La lista de productos no es válida';
+  end if;
+  if jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 30 then
+    raise exception 'El pedido debe contener entre 1 y 30 productos';
   end if;
 
   if p_delivery_method not in ('local','national') then
@@ -130,7 +135,20 @@ begin
     values (v_order_id, v_product.id, v_product.name, v_quantity, v_product.price, v_product.price * v_quantity);
   end loop;
 
-  return jsonb_build_object('id', v_order_id, 'order_number', v_order_number, 'subtotal', v_subtotal);
+  return jsonb_build_object(
+    'id', v_order_id,
+    'order_number', v_order_number,
+    'subtotal', v_subtotal,
+    'items', (
+      select jsonb_agg(jsonb_build_object(
+        'product_name', product_name,
+        'quantity', quantity,
+        'unit_price', unit_price,
+        'line_total', line_total
+      ) order by product_name)
+      from public.order_items where order_id = v_order_id
+    )
+  );
 end;
 $$;
 
