@@ -62,7 +62,7 @@ export function NewArrivalsSection({ products, whatsapp }: { products: Product[]
               whileInView={{ opacity: 1, y: 0, rotate: 0 }}
               viewport={{ once: true, amount: 0.16 }}
               transition={{ duration: 0.7, delay: index * 0.13, ease: [0.22, 1, 0.36, 1] }}
-              className={index === 1 ? "sm:translate-y-8" : ""}
+              className={index === 1 ? "lg:translate-y-8" : ""}
             >
               <div className="mb-3 flex items-center justify-between border-b border-[#c9bda9]/50 pb-2">
                 <span className="font-serif text-sm italic text-gold">0{index + 1}</span>
