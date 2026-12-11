@@ -44,7 +44,7 @@ export default async function ArchivedOrdersPage() {
                 <p className="mt-2 text-sm">{order.customer_name} · {order.customer_phone}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Pedido: {new Date(order.created_at).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" })}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Archivado: {order.archived_at ? new Date(order.archived_at).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }) : "Fecha no disponible"}</p>
-                <a href={`https://wa.me/${order.customer_phone.replace(/\\D/g, "")}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-xs text-[#159b50] hover:underline"><MessageCircle className="size-3.5"/> Contactar cliente</a>
+                <a href={`https://wa.me/${order.customer_phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-xs text-[#159b50] hover:underline"><MessageCircle className="size-3.5"/> Contactar cliente</a>
               </div>
               <div className="sm:text-right">
                 <p className="text-[0.62rem] uppercase tracking-wide text-muted-foreground">Valor del pedido</p>
