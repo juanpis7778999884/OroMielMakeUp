@@ -255,6 +255,11 @@ begin
   if not public.admin_is_owner() then raise exception 'Solo un propietario puede gestionar permisos'; end if;
   if p_role not in ('owner','manager','orders','inventory','catalog','viewer') then raise exception 'Rol inválido'; end if;
   if not exists(select 1 from auth.users where id = p_user_id) then raise exception 'No existe ese usuario en Authentication'; end if;
+  if exists(select 1 from public.admin_access where user_id=p_user_id and role='owner')
+    and p_role <> 'owner'
+    and (select count(*) from public.admin_access where role='owner') <= 1 then
+    raise exception 'Debe existir al menos un propietario. Promueve otro usuario antes de cambiar este rol.';
+  end if;
   insert into public.admins(user_id) values(p_user_id) on conflict do nothing;
   insert into public.admin_access(user_id,role) values(p_user_id,p_role)
   on conflict(user_id) do update set role=excluded.role, updated_at=now();
