@@ -11,6 +11,8 @@ type CartContextValue = {
   items: CartLine[]
   itemCount: number
   total: number
+  notice: string | null
+  dismissNotice: () => void
   addItem: (product: Product) => void
   setQuantity: (id: string, quantity: number) => void
   removeItem: (id: string) => void
@@ -22,6 +24,7 @@ const STORAGE_KEY = "oromiel-shopping-cart-v1"
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartLine[]>([])
   const [ready, setReady] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
     try {
@@ -41,6 +44,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (ready) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   }, [items, ready])
 
+  useEffect(() => {
+    if (!notice) return
+    const timeout = window.setTimeout(() => setNotice(null), 2600)
+    return () => window.clearTimeout(timeout)
+  }, [notice])
+
   const addItem = useCallback((product: Product) => {
     if (product.stock <= 0 || product.status === "agotado") return
     setItems((current) => {
@@ -58,6 +67,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         quantity: 1,
       }]
     })
+    setNotice(`${product.name} agregado al pedido`)
   }, [])
 
   const setQuantity = useCallback((id: string, quantity: number) => {
@@ -67,15 +77,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return next === 0 ? [] : [{ ...line, quantity: next }]
     }))
   }, [])
-  const removeItem = useCallback((id: string) => setItems((current) => current.filter((line) => line.product.id !== id)), [])
-  const clearCart = useCallback(() => setItems([]), [])
+  const removeItem = useCallback((id: string) => {
+    setItems((current) => current.filter((line) => line.product.id !== id))
+    setNotice("Producto eliminado del pedido")
+  }, [])
+  const clearCart = useCallback(() => {
+    setItems([])
+    setNotice("Tu carrito está vacío")
+  }, [])
+  const dismissNotice = useCallback(() => setNotice(null), [])
 
   const value = useMemo(() => ({
     items,
     itemCount: items.reduce((sum, line) => sum + line.quantity, 0),
     total: items.reduce((sum, line) => sum + line.product.price * line.quantity, 0),
-    addItem, setQuantity, removeItem, clearCart,
-  }), [items, addItem, setQuantity, removeItem, clearCart])
+    notice, dismissNotice, addItem, setQuantity, removeItem, clearCart,
+  }), [items, notice, dismissNotice, addItem, setQuantity, removeItem, clearCart])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
