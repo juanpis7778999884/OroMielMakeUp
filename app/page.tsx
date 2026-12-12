@@ -8,18 +8,19 @@ import { FeaturedSection } from "@/components/home/featured-section"
 import { TestimonialsSection } from "@/components/home/testimonials-section"
 import { CtaSection } from "@/components/home/cta-section"
 import { OrganizationJsonLd, WebsiteJsonLd, LocalBusinessJsonLd } from "@/components/seo/json-ld"
-import { getSettings, getFeaturedProducts, getBestsellers, getNewArrivals, getPromotions, getTestimonials } from "@/lib/data"
+import { getSettings, getFeaturedProducts, getBestsellers, getNewArrivals, getPromotions, getTestimonials, getHomepageImages } from "@/lib/data"
 
 export const revalidate = 60
 
 export default async function HomePage() {
-  const [settings, featured, bestsellers, arrivals, promotions, testimonials] = await Promise.all([
+  const [settings, featured, bestsellers, arrivals, promotions, testimonials, homepageImages] = await Promise.all([
     getSettings(),
     getFeaturedProducts(8),
     getBestsellers(8),
     getNewArrivals(8),
     getPromotions(),
     getTestimonials(),
+    getHomepageImages(),
   ])
 
   return (
@@ -28,7 +29,7 @@ export default async function HomePage() {
       <WebsiteJsonLd />
       <LocalBusinessJsonLd settings={settings} />
       <SiteShell settings={settings}>
-        <HeroSection title={settings?.hero_title} subtitle={settings?.hero_subtitle} products={featured.length ? featured : arrivals} />
+        <HeroSection title={settings?.hero_title} subtitle={settings?.hero_subtitle} products={featured.length ? featured : arrivals} homepageImages={homepageImages} />
         <ValuesStrip />
         <PromotionHighlight promotions={promotions} />
         <NewArrivalsSection products={arrivals} whatsapp={settings?.whatsapp} />
