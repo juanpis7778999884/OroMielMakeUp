@@ -32,7 +32,9 @@ export function CheckoutForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerName, customerPhone, deliveryMethod, department, city,
+          customerName, customerPhone, deliveryMethod, department,
+          // La validación SQL compara el municipio sin tilde; normalizamos el valor enviado.
+          city: deliveryMethod === "local" ? "El Carmen de Chucuri" : city,
           neighborhood, address, reference, notes,
           items: items.map(({ product, quantity }) => ({ productId: product.id, quantity })),
         }),
