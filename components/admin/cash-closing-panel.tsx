@@ -18,6 +18,7 @@ type Closure = {
   id: string
   business_date: string
   closed_by_name: string
+  opening_base: number
   physical_sales_total: number
   virtual_verified_total: number
   virtual_pending_total: number
@@ -41,19 +42,21 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
 }) {
   const router = useRouter()
   const [name, setName] = useState("")
+  const [base, setBase] = useState("")
   const [counted, setCounted] = useState("")
   const [notes, setNotes] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
-  const expected = totals.cash
+  const expected = Number(base || 0) + totals.cash
   const difference = Number(counted || 0) - expected
   const totalSales = totals.physical + totals.virtualVerified
 
   async function closeRegister() {
     setError("")
-    if (name.trim().length < 2 || counted.trim() === "" || !Number.isFinite(Number(counted)) || Number(counted) < 0) {
-      setError("Escribe el nombre y el efectivo contado para continuar.")
+    if (name.trim().length < 2 || base.trim() === "" || !Number.isFinite(Number(base)) || Number(base) < 0 ||
+        counted.trim() === "" || !Number.isFinite(Number(counted)) || Number(counted) < 0) {
+      setError("Escribe el nombre, la base inicial y el efectivo contado para continuar.")
       return
     }
     setBusy(true)
@@ -61,7 +64,7 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
       const response = await fetch("/api/admin/cierre-caja", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ businessDate: date, closedByName: name, countedCash: Number(counted), notes }),
+        body: JSON.stringify({ businessDate: date, closedByName: name, openingBase: Number(base), countedCash: Number(counted), notes }),
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || "No se pudo guardar el cierre.")
@@ -77,38 +80,43 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
   return (
     <div className="space-y-7">
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric title="Ventas físicas" value={money(totals.physical)} detail="Registradas en el punto de venta"/>
-        <Metric title="Ventas virtuales verificadas" value={money(totals.virtualVerified)} detail="Pagos confirmados"/>
+        <Metric title="Ventas físicas" value={money(totals.physical)} detail="Solo esta jornada"/>
+        <Metric title="Ventas virtuales verificadas" value={money(totals.virtualVerified)} detail="Pagos confirmados hoy"/>
         <Metric title="Total de ventas" value={money(totalSales)} detail="Físicas + virtuales verificadas"/>
-        <Metric title="Virtuales pendientes" value={money(totals.virtualPending)} detail="Pendientes o reportadas; no suman al ingreso"/>
+        <Metric title="Virtuales pendientes" value={money(totals.virtualPending)} detail="No suman al ingreso confirmado"/>
       </section>
 
       <Card>
-        <CardHeader><CardTitle className="font-serif text-lg font-normal">Desglose de ventas físicas</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="font-serif text-lg font-normal">Desglose de ventas físicas de hoy</CardTitle></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
-          <Breakdown label="Efectivo esperado en caja" value={money(totals.cash)}/>
+          <Breakdown label="Ventas en efectivo" value={money(totals.cash)}/>
           <Breakdown label="Transferencias" value={money(totals.transfer)}/>
           <Breakdown label="Datáfono" value={money(totals.card)}/>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle className="font-serif text-lg font-normal">Realizar cierre · {date}</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="font-serif text-lg font-normal">Cierre de caja · {date}</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           {alreadyClosed ? (
-            <p className="border border-border/50 bg-secondary/30 p-4 text-sm">Ya existe un cierre guardado para esta fecha. Consulta el historial para ver el registro.</p>
+            <p className="border border-border/50 bg-secondary/30 p-4 text-sm">La jornada ya fue cerrada. Los movimientos de esta fecha quedan en el historial y la próxima fecha comienza con sus propios totales diarios.</p>
           ) : (
             <>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4 sm:grid-cols-3">
                 <label className="space-y-1.5 text-xs text-muted-foreground">Nombre de quien realiza el cierre
                   <input value={name} onChange={e => setName(e.target.value)} maxLength={100} placeholder="Nombre completo" className="w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"/>
                 </label>
-                <label className="space-y-1.5 text-xs text-muted-foreground">Efectivo contado en caja (COP)
-                  <input type="number" min="0" step="1" value={counted} onChange={e => setCounted(e.target.value)} placeholder="0" className="w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"/>
+                <label className="space-y-1.5 text-xs text-muted-foreground">Base con la que inició el día (COP)
+                  <input type="number" min="0" step="1" value={base} onChange={e => setBase(e.target.value)} placeholder="Ej. 100000" className="w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"/>
+                </label>
+                <label className="space-y-1.5 text-xs text-muted-foreground">Efectivo total contado al cierre (COP)
+                  <input type="number" min="0" step="1" value={counted} onChange={e => setCounted(e.target.value)} placeholder="Ej. 350000" className="w-full border border-border bg-background px-3 py-2.5 text-sm text-foreground"/>
                 </label>
               </div>
               <div className="rounded-sm bg-secondary/40 p-4 text-sm">
-                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Efectivo esperado</span><strong>{money(expected)}</strong></div>
+                <div className="flex justify-between gap-3"><span className="text-muted-foreground">Base inicial</span><strong>{money(Number(base || 0))}</strong></div>
+                <div className="mt-2 flex justify-between gap-3"><span className="text-muted-foreground">Ventas físicas en efectivo</span><strong>{money(totals.cash)}</strong></div>
+                <div className="mt-2 flex justify-between gap-3 border-t border-border/50 pt-2"><span className="text-muted-foreground">Efectivo esperado</span><strong>{money(expected)}</strong></div>
                 <div className="mt-2 flex justify-between gap-3"><span className="text-muted-foreground">Diferencia (contado − esperado)</span><strong className={counted && difference !== 0 ? difference > 0 ? "text-emerald-700" : "text-destructive" : ""}>{counted ? money(difference) : "—"}</strong></div>
               </div>
               <label className="block space-y-1.5 text-xs text-muted-foreground">Observaciones (opcional)
@@ -117,21 +125,21 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
               {error && <p className="text-sm text-destructive">{error}</p>}
               {success && <p className="text-sm text-emerald-700">Cierre guardado correctamente.</p>}
               <Button onClick={closeRegister} disabled={busy}>{busy ? "Guardando..." : "Guardar cierre de caja"}</Button>
-              <p className="text-xs text-muted-foreground">El efectivo esperado incluye únicamente ventas físicas pagadas en efectivo. Transferencias, datáfono y ventas virtuales se muestran por separado.</p>
+              <p className="text-xs text-muted-foreground">La base inicial se suma a las ventas en efectivo. Transferencias, datáfono y ventas virtuales no se incluyen en el efectivo físico de la caja.</p>
             </>
           )}
         </CardContent>
       </Card>
 
       <section className="space-y-3">
-        <div><h2 className="font-serif text-xl">Historial de cierres</h2><p className="text-xs text-muted-foreground">Últimos 30 cierres registrados.</p></div>
+        <div><h2 className="font-serif text-xl">Historial de cierres</h2><p className="text-xs text-muted-foreground">Los registros anteriores no se borran ni se reinician.</p></div>
         {!closures.length ? <p className="border border-border/40 p-8 text-center text-sm text-muted-foreground">Todavía no hay cierres guardados.</p> :
           <div className="space-y-3">{closures.map(item => (
             <Card key={item.id}><CardContent className="grid gap-3 p-4 sm:grid-cols-4">
               <div><p className="text-xs text-muted-foreground">Fecha</p><p className="font-medium">{item.business_date}</p><p className="text-xs text-muted-foreground">{item.closed_by_name}</p></div>
               <div><p className="text-xs text-muted-foreground">Ventas físicas</p><p>{money(Number(item.physical_sales_total))}</p></div>
               <div><p className="text-xs text-muted-foreground">Ventas virtuales verificadas</p><p>{money(Number(item.virtual_verified_total))}</p></div>
-              <div><p className="text-xs text-muted-foreground">Efectivo · diferencia</p><p>{money(Number(item.counted_cash))} · <span className={Number(item.cash_difference) < 0 ? "text-destructive" : ""}>{money(Number(item.cash_difference))}</span></p></div>
+              <div><p className="text-xs text-muted-foreground">Base · efectivo esperado</p><p>{money(Number(item.opening_base))} · {money(Number(item.expected_cash))}</p><p className="text-xs text-muted-foreground">Contado: {money(Number(item.counted_cash))} · Diferencia: {money(Number(item.cash_difference))}</p></div>
               {item.notes && <p className="text-xs text-muted-foreground sm:col-span-4">Observaciones: {item.notes}</p>}
             </CardContent></Card>
           ))}</div>}
