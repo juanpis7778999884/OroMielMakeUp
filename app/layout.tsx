@@ -27,7 +27,7 @@ const greatVibes = Great_Vibes({
   display: "swap",
 })
 
-const SITE_URL = "https://oromielmakeup.com"
+const SITE_URL = "https://oro-miel-make-up.vercel.app"
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
