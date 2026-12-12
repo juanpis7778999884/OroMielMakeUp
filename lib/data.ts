@@ -194,6 +194,21 @@ export async function getPromotions(): Promise<Promotion[]> {
   }
 }
 
+export async function getHomepageImages(): Promise<{ id: string; title: string; image_url: string; sort_order: number }[]> {
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from('homepage_images')
+      .select('id,title,image_url,sort_order')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true })
+      .limit(4)
+    return data ?? []
+  } catch {
+    return []
+  }
+}
+
 export async function getTestimonials(): Promise<Testimonial[]> {
   try {
     const supabase = await createClient()
