@@ -1,6 +1,6 @@
 import type { Settings } from "@/lib/types"
 
-const SITE_URL = "https://oromielmakeup.com"
+const SITE_URL = "https://oro-miel-make-up.vercel.app"
 
 /** Fecha (YYYY-MM-DD) 30 días a partir de hoy, para `priceValidUntil`. */
 function priceValidUntil(): string {
