@@ -1,6 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
-import { Plus, Pencil, Tag } from "lucide-react"
+import { Plus, Pencil, Tag, Download } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -105,14 +105,26 @@ export default async function AdminCategoriesPage() {
                       {cat.is_active ? "Activa" : "Inactiva"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      render={<Link href={`/admin/categorias/${cat.id}/editar`} />}
-                    >
-                      <Pencil className="size-3.5" strokeWidth={1.5} />
-                    </Button>
+                  <TableCell>
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        render={<Link href={`/api/admin/categorias/${cat.id}/imagenes`} />}
+                        title={`Descargar imágenes de ${cat.name}`}
+                      >
+                        <Download className="size-3.5" strokeWidth={1.5} />
+                        <span className="hidden sm:inline">Fotos ZIP</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        render={<Link href={`/admin/categorias/${cat.id}/editar`} />}
+                        title={`Editar ${cat.name}`}
+                      >
+                        <Pencil className="size-3.5" strokeWidth={1.5} />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
