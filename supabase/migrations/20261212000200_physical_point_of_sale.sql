@@ -129,11 +129,13 @@ begin
   if not public.admin_has_permission('manage_orders') then
     raise exception 'No tienes permiso para registrar ventas físicas';
   end if;
-  if p_payment_method not in ('efectivo','transferencia','datáfono') then
+  if p_payment_method is null or p_payment_method not in ('efectivo','transferencia','datáfono') then
     raise exception 'Método de pago inválido';
   end if;
-  if jsonb_typeof(p_items) is distinct from 'array'
-     or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
+  if jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception 'La lista de productos no es válida';
+  end if;
+  if jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
     raise exception 'La venta debe contener entre 1 y 50 productos';
   end if;
   if exists (
