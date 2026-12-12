@@ -10,7 +10,7 @@ import { CtaSection } from "@/components/home/cta-section"
 import { OrganizationJsonLd, WebsiteJsonLd, LocalBusinessJsonLd } from "@/components/seo/json-ld"
 import { getSettings, getFeaturedProducts, getBestsellers, getNewArrivals, getPromotions, getTestimonials, getHomepageImages } from "@/lib/data"
 
-export const revalidate = 60
+export const revalidate = 0
 
 export default async function HomePage() {
   const [settings, featured, bestsellers, arrivals, promotions, testimonials, homepageImages] = await Promise.all([
