@@ -139,124 +139,14 @@ begin
     raise exception 'La venta debe contener entre 1 y 50 productos';
   end if;
   if exists (
-    select 1 from jsonb_array_elements(p_items) e
+    select 1
+    from jsonb_array_elements(p_items) as e
     where coalesce(e->>'product_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-       or coalesce(e->>'quantity','') !~ '^[0-9]{1,5}
-  ) then
-    raise exception 'Hay productos o cantidades inválidas en la venta';
-  end if;
-
-  for v_item in
-    select (e->>'product_id')::uuid as product_id, sum((e->>'quantity')::integer)::integer as quantity
-    from jsonb_array_elements(p_items) e
-    group by (e->>'product_id')::uuid order by (e->>'product_id')::uuid
-  loop
-    select * into v_product from public.products where id = v_item.product_id for update;
-    if not found then raise exception 'Uno de los productos ya no existe'; end if;
-    if v_product.stock < v_item.quantity or v_product.status = 'agotado' then
-      raise exception 'Existencias insuficientes para: % (disponibles: %)',v_product.name,v_product.stock;
-    end if;
-    v_subtotal := v_subtotal + (v_product.price * v_item.quantity);
-  end loop;
-
-  v_sale_number := 'PF-' || to_char(now() at time zone 'America/Bogota','YYMMDD') ||
-    '-' || upper(substr(replace(v_sale_id::text,'-',''),1,6));
-
-  insert into public.pos_sales(id,sale_number,customer_name,payment_method,subtotal,total,created_by)
-  values (v_sale_id,v_sale_number,nullif(trim(coalesce(p_customer_name,'')),''),p_payment_method,v_subtotal,v_subtotal,auth.uid());
-
-  for v_item in
-    select (e->>'product_id')::uuid as product_id, sum((e->>'quantity')::integer)::integer as quantity
-    from jsonb_array_elements(p_items) e
-    group by (e->>'product_id')::uuid order by (e->>'product_id')::uuid
-  loop
-    select * into v_product from public.products where id = v_item.product_id for update;
-    v_before := v_product.stock;
-    v_after := v_before - v_item.quantity;
-
-    insert into public.pos_sale_items(sale_id,product_id,product_name,quantity,unit_price,line_total)
-    values (v_sale_id,v_product.id,v_product.name,v_item.quantity,v_product.price,v_product.price * v_item.quantity);
-
-    update public.products
-    set stock = v_after,
-        status = case when v_after = 0 then 'agotado'::product_status
-                      when status = 'agotado' then 'activo'::product_status else status end,
-        updated_at = now()
-    where id = v_product.id;
-
-    insert into public.inventory_movements(
-      product_id,quantity_change,stock_before,stock_after,movement_type,reason,pos_sale_id,created_by
-    ) values (
-      v_product.id,-v_item.quantity,v_before,v_after,'venta',
-      'Venta física ' || v_sale_number,v_sale_id,auth.uid()
-    );
-  end loop;
-
-  return jsonb_build_object('id',v_sale_id,'sale_number',v_sale_number,'subtotal',v_subtotal,'total',v_subtotal);
-end;
-$$;
-revoke all on function public.admin_create_pos_sale(text,text,jsonb) from public;
-grant execute on function public.admin_create_pos_sale(text,text,jsonb) to authenticated;
-
-       or case when coalesce(e->>'quantity','') ~ '^[0-9]{1,5}
-  ) then
-    raise exception 'Hay productos o cantidades inválidas en la venta';
-  end if;
-
-  for v_item in
-    select (e->>'product_id')::uuid as product_id, sum((e->>'quantity')::integer)::integer as quantity
-    from jsonb_array_elements(p_items) e
-    group by (e->>'product_id')::uuid order by (e->>'product_id')::uuid
-  loop
-    select * into v_product from public.products where id = v_item.product_id for update;
-    if not found then raise exception 'Uno de los productos ya no existe'; end if;
-    if v_product.stock < v_item.quantity or v_product.status = 'agotado' then
-      raise exception 'Existencias insuficientes para: % (disponibles: %)',v_product.name,v_product.stock;
-    end if;
-    v_subtotal := v_subtotal + (v_product.price * v_item.quantity);
-  end loop;
-
-  v_sale_number := 'PF-' || to_char(now() at time zone 'America/Bogota','YYMMDD') ||
-    '-' || upper(substr(replace(v_sale_id::text,'-',''),1,6));
-
-  insert into public.pos_sales(id,sale_number,customer_name,payment_method,subtotal,total,created_by)
-  values (v_sale_id,v_sale_number,nullif(trim(coalesce(p_customer_name,'')),''),p_payment_method,v_subtotal,v_subtotal,auth.uid());
-
-  for v_item in
-    select (e->>'product_id')::uuid as product_id, sum((e->>'quantity')::integer)::integer as quantity
-    from jsonb_array_elements(p_items) e
-    group by (e->>'product_id')::uuid order by (e->>'product_id')::uuid
-  loop
-    select * into v_product from public.products where id = v_item.product_id for update;
-    v_before := v_product.stock;
-    v_after := v_before - v_item.quantity;
-
-    insert into public.pos_sale_items(sale_id,product_id,product_name,quantity,unit_price,line_total)
-    values (v_sale_id,v_product.id,v_product.name,v_item.quantity,v_product.price,v_product.price * v_item.quantity);
-
-    update public.products
-    set stock = v_after,
-        status = case when v_after = 0 then 'agotado'::product_status
-                      when status = 'agotado' then 'activo'::product_status else status end,
-        updated_at = now()
-    where id = v_product.id;
-
-    insert into public.inventory_movements(
-      product_id,quantity_change,stock_before,stock_after,movement_type,reason,pos_sale_id,created_by
-    ) values (
-      v_product.id,-v_item.quantity,v_before,v_after,'venta',
-      'Venta física ' || v_sale_number,v_sale_id,auth.uid()
-    );
-  end loop;
-
-  return jsonb_build_object('id',v_sale_id,'sale_number',v_sale_number,'subtotal',v_subtotal,'total',v_subtotal);
-end;
-$$;
-revoke all on function public.admin_create_pos_sale(text,text,jsonb) from public;
-grant execute on function public.admin_create_pos_sale(text,text,jsonb) to authenticated;
-
-          then (e->>'quantity')::integer < 1 or (e->>'quantity')::integer > 10000
-          else false end
+       or case
+            when coalesce(e->>'quantity','') ~ '^[0-9]{1,5}$'
+              then (e->>'quantity')::integer < 1 or (e->>'quantity')::integer > 10000
+            else true
+          end
   ) then
     raise exception 'Hay productos o cantidades inválidas en la venta';
   end if;
