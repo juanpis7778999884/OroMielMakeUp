@@ -8,6 +8,8 @@ import {
   Boxes,
   Users,
   ShoppingCart,
+  Store,
+  ReceiptText,
   Archive,
   Tag,
   ImageIcon,
@@ -26,6 +28,8 @@ import { logout } from "@/lib/actions/auth"
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingCart },
+  { href: "/admin/ventas-fisicas", label: "Venta física", icon: Store },
+  { href: "/admin/ventas-fisicas/historial", label: "Historial ventas", icon: ReceiptText },
   { href: "/admin/pedidos/archivados", label: "Pedidos archivados", icon: Archive },
   { href: "/admin/pedidos/cancelados", label: "Pedidos cancelados", icon: Archive },
   { href: "/admin/inicio", label: "Imágenes del inicio", icon: ImagePlus },
