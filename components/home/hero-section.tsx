@@ -27,7 +27,7 @@ export function HeroSection({
     name: ["Maquillaje", "Skincare", "Belleza", "Colección"][actualImages.length + index],
   }))
   const managedTiles = homepageImages.filter((item) => item.image_url).slice(0, 4).map((item) => ({ src: item.image_url, alt: item.title || "Fotografía de Oromiel", name: item.title || "Oromiel" }))
-  const images = (managedTiles.length ? managedTiles : [...actualImages, ...fallbackTiles]).slice(0, 4)
+  const images = [...managedTiles, ...actualImages, ...fallbackTiles].slice(0, 4)
 
   return (
     <section className="grain relative overflow-hidden bg-background">
