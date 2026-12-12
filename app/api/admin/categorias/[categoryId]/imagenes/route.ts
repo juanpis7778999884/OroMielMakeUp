@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+export const maxDuration = 60
 
 const BUCKET = "product-images"
 const MAX_FILES = 1000
@@ -181,40 +182,51 @@ export async function GET(
   const usedNames = new Map<string, number>()
   let totalBytes = 0
 
-  for (const entry of entries) {
-    try {
-      const imageUrl = new URL(entry.url)
-      if (imageUrl.protocol !== "https:" || imageUrl.host !== allowedHost ||
-          !imageUrl.pathname.includes(`/storage/v1/object/public/${BUCKET}/`)) {
-        throw new Error("URL de imagen fuera del almacenamiento esperado")
+  const downloaded: ({ name: string; data: Buffer } | null)[] = new Array(entries.length).fill(null)
+  let nextIndex = 0
+
+  async function downloadWorker() {
+    while (true) {
+      const currentIndex = nextIndex++
+      if (currentIndex >= entries.length) return
+      const entry = entries[currentIndex]
+      try {
+        const imageUrl = new URL(entry.url)
+        if (imageUrl.protocol !== "https:" || imageUrl.host !== allowedHost ||
+            !imageUrl.pathname.includes(`/storage/v1/object/public/${BUCKET}/`)) {
+          throw new Error("URL de imagen fuera del almacenamiento esperado")
+        }
+
+        const response = await fetch(imageUrl, { signal: AbortSignal.timeout(20000), cache: "no-store" })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        const declaredLength = Number(response.headers.get("content-length") ?? 0)
+        if (declaredLength > MAX_FILE_BYTES) throw new Error("La imagen supera 20 MB")
+
+        const data = Buffer.from(await response.arrayBuffer())
+        if (data.length === 0 || data.length > MAX_FILE_BYTES) throw new Error("Tamaño de imagen no válido")
+        if (totalBytes + data.length > MAX_TOTAL_BYTES) {
+          failures.push(`${entry.productName} (límite total de 150 MB alcanzado)`)
+          continue
+        }
+        totalBytes += data.length
+
+        const ext = imageExtension(entry.url, response.headers.get("content-type") ?? "")
+        const productImageCount = entries.filter((x) => x.productId === entry.productId).length
+        const base = `${safeName(entry.productName)}${productImageCount > 1 ? `_${entry.index}` : ""}`
+        let fileName = `${base}.${ext}`
+        const key = fileName.toLowerCase()
+        const count = usedNames.get(key) ?? 0
+        if (count > 0) fileName = `${base}_${count + 1}.${ext}`
+        usedNames.set(key, count + 1)
+        downloaded[currentIndex] = { name: fileName, data }
+      } catch (error) {
+        failures.push(`${entry.productName}: ${error instanceof Error ? error.message : "error desconocido"}`)
       }
-
-      const response = await fetch(imageUrl, { signal: AbortSignal.timeout(20000), cache: "no-store" })
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const declaredLength = Number(response.headers.get("content-length") ?? 0)
-      if (declaredLength > MAX_FILE_BYTES) throw new Error("La imagen supera 20 MB")
-
-      const data = Buffer.from(await response.arrayBuffer())
-      if (data.length === 0 || data.length > MAX_FILE_BYTES) throw new Error("Tamaño de imagen no válido")
-      totalBytes += data.length
-      if (totalBytes > MAX_TOTAL_BYTES) {
-        totalBytes -= data.length
-        failures.push(`${entry.productName} (límite total de 150 MB alcanzado)`)
-        break
-      }
-
-      const ext = imageExtension(entry.url, response.headers.get("content-type") ?? "")
-      const base = `${safeName(entry.productName)}${entries.filter((x) => x.productId === entry.productId).length > 1 ? `_${entry.index}` : ""}`
-      let fileName = `${base}.${ext}`
-      const key = fileName.toLowerCase()
-      const count = usedNames.get(key) ?? 0
-      if (count > 0) fileName = `${base}_${count + 1}.${ext}`
-      usedNames.set(key, count + 1)
-      zipFiles.push({ name: fileName, data })
-    } catch (error) {
-      failures.push(`${entry.productName}: ${error instanceof Error ? error.message : "error desconocido"}`)
     }
   }
+
+  await Promise.all(Array.from({ length: Math.min(6, entries.length) }, () => downloadWorker()))
+  zipFiles.push(...downloaded.filter((file): file is { name: string; data: Buffer } => file !== null))
 
   if (zipFiles.length === 0) {
     return NextResponse.json({ error: "No se pudo descargar ninguna imagen de esta categoría.", details: failures.slice(0, 20) }, { status: 502 })
