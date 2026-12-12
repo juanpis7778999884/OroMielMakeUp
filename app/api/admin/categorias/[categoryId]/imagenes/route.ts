@@ -11,7 +11,7 @@ const MAX_FILES = 1000
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 const MAX_TOTAL_BYTES = 150 * 1024 * 1024
 
-type ImageRow = { url: string; sort_order: number | null }
+type ImageRow = { id: string; url: string; sort_order: number | null }
 type ProductRow = { id: string; name: string; product_images: ImageRow[] | null }
 
 function safeName(value: string) {
@@ -21,6 +21,11 @@ function safeName(value: string) {
     .replace(/[^a-zA-Z0-9._-]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 100) || "producto"
+}
+
+function csvCell(value: string | number | null | undefined) {
+  const text = String(value ?? "")
+  return `"${text.replace(/"/g, '""')}"`
 }
 
 function imageExtension(url: string, contentType: string) {
@@ -146,7 +151,7 @@ export async function GET(
   const [{ data: category, error: categoryError }, { data: products, error: productsError }] = await Promise.all([
     supabase.from("categories").select("id,name").eq("id", categoryId).maybeSingle(),
     supabase.from("products")
-      .select("id,name,product_images(url,sort_order)")
+      .select("id,name,product_images(id,url,sort_order)")
       .eq("category_id", categoryId)
       .order("created_at", { ascending: true }),
   ])
@@ -163,7 +168,7 @@ export async function GET(
     (product.product_images ?? [])
       .filter((image) => typeof image.url === "string" && image.url.length > 0)
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
-      .map((image, index) => ({ productName: product.name, productId: product.id, index: index + 1, url: image.url })),
+      .map((image, index) => ({ productName: product.name, productId: product.id, productImageId: image.id, sortOrder: image.sort_order, index: index + 1, url: image.url })),
   )
 
   if (entries.length === 0) {
@@ -179,7 +184,6 @@ export async function GET(
 
   const zipFiles: { name: string; data: Buffer }[] = []
   const failures: string[] = []
-  const usedNames = new Map<string, number>()
   let totalBytes = 0
 
   const downloaded: ({ name: string; data: Buffer } | null)[] = new Array(entries.length).fill(null)
@@ -211,13 +215,7 @@ export async function GET(
         totalBytes += data.length
 
         const ext = imageExtension(entry.url, response.headers.get("content-type") ?? "")
-        const productImageCount = entries.filter((x) => x.productId === entry.productId).length
-        const base = `${safeName(entry.productName)}${productImageCount > 1 ? `_${entry.index}` : ""}`
-        let fileName = `${base}.${ext}`
-        const key = fileName.toLowerCase()
-        const count = usedNames.get(key) ?? 0
-        if (count > 0) fileName = `${base}_${count + 1}.${ext}`
-        usedNames.set(key, count + 1)
+        const fileName = `${String(currentIndex + 1).padStart(3, "0")}.${ext}`
         downloaded[currentIndex] = { name: fileName, data }
       } catch (error) {
         failures.push(`${entry.productName}: ${error instanceof Error ? error.message : "error desconocido"}`)
@@ -226,22 +224,23 @@ export async function GET(
   }
 
   await Promise.all(Array.from({ length: Math.min(6, entries.length) }, () => downloadWorker()))
-  zipFiles.push(...downloaded.filter((file): file is { name: string; data: Buffer } => file !== null))
+  const successfulEntries = entries.flatMap((entry, index) => {
+    const file = downloaded[index]
+    return file ? [{ entry, file, number: index + 1 }] : []
+  })
+  zipFiles.push(...successfulEntries.map(({ file }) => file))
 
   if (zipFiles.length === 0) {
     return NextResponse.json({ error: "No se pudo descargar ninguna imagen de esta categoría.", details: failures.slice(0, 20) }, { status: 502 })
   }
 
-  const report = [
-    `Categoría: ${category.name}`,
-    `Imágenes encontradas: ${entries.length}`,
-    `Imágenes descargadas: ${zipFiles.length}`,
-    `Imágenes con error: ${failures.length}`,
-    "",
-    ...(failures.length ? ["Imágenes que no se pudieron incluir:", ...failures] : ["Todas las imágenes se descargaron correctamente."]),
-    "",
-    "Las fotografías originales de Supabase no fueron modificadas.",
-  ].join("\n")
+  const csvRows = [
+    ["numero", "archivo", "producto_id", "producto", "product_image_id", "sort_order", "url_original"].map(csvCell).join(","),
+    ...successfulEntries.map(({ entry, file, number }) => [String(number).padStart(3, "0"), file.name, entry.productId, entry.productName, entry.productImageId, entry.sortOrder ?? "", entry.url].map(csvCell).join(",")),
+  ]
+  zipFiles.push({ name: "MAPA_IMAGENES.csv", data: Buffer.from(csvRows.join("\r\n"), "utf8") })
+
+  const report = [`Categoría: ${category.name}`, `Productos consultados: ${rows.length}`, `Imágenes encontradas: ${entries.length}`, `Imágenes descargadas: ${successfulEntries.length}`, `Imágenes con error: ${failures.length}`, "", "Los archivos están numerados según el orden de productos y sort_order.", "MAPA_IMAGENES.csv relaciona cada número con su producto y registro original.", "", ...(failures.length ? ["Imágenes que no se pudieron incluir:", ...failures] : ["Todas las imágenes se descargaron correctamente."]), "", "Las fotografías originales de Supabase no fueron modificadas."].join("\n")
   zipFiles.push({ name: "LEEME_Reporte.txt", data: Buffer.from(report, "utf8") })
 
   const archive = createZip(zipFiles)
