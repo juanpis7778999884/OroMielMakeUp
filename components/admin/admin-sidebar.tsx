@@ -56,7 +56,7 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
         </Link>
       </div>
 
-      <nav className="flex-1 space-y-0.5 px-3 py-4">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         {links.map(({ href, label, icon: Icon }) => {
           const active =
             href === "/admin" || href === "/admin/pedidos"
@@ -65,7 +65,9 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
                 ? pathname.startsWith(href) && !pathname.startsWith("/admin/productos/revision")
                 : href === "/admin/inventario"
                   ? pathname.startsWith(href)
-                : pathname.startsWith(href)
+                  : href === "/admin/ventas-fisicas"
+                    ? pathname === href
+                    : pathname.startsWith(href)
           return (
             <Link
               key={href}
