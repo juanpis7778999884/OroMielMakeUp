@@ -40,6 +40,9 @@ export default async function AdminDashboardPage() {
     { data: topClicked },
     { data: salesOrders },
     { data: recentOrders },
+    { data: physicalSales },
+    { data: verifiedVirtualSales },
+    { data: pendingVirtualSales },
   ] = await Promise.all([
     supabase.from("products").select("id", { count: "exact", head: true }),
     supabase.from("categories").select("id", { count: "exact", head: true }),
@@ -75,8 +78,28 @@ export default async function AdminDashboardPage() {
       .select("id, order_number, status, total, created_at, customer_name")
       .order("created_at", { ascending: false })
       .limit(5),
+    supabase
+      .from("pos_sales")
+      .select("total")
+      .gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()),
+    supabase
+      .from("orders")
+      .select("total")
+      .gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString())
+      .neq("status", "cancelado")
+      .eq("payment_status", "verificado"),
+    supabase
+      .from("orders")
+      .select("total")
+      .gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString())
+      .neq("status", "cancelado")
+      .in("payment_status", ["pendiente", "reportado"]),
   ])
 
+  const physicalRevenue30 = (physicalSales ?? []).reduce((sum, sale) => sum + Number(sale.total ?? 0), 0)
+  const virtualRevenue30 = (verifiedVirtualSales ?? []).reduce((sum, order) => sum + Number(order.total ?? 0), 0)
+  const pendingVirtualRevenue30 = (pendingVirtualSales ?? []).reduce((sum, order) => sum + Number(order.total ?? 0), 0)
+  const allChannelRevenue30 = physicalRevenue30 + virtualRevenue30
   const periodOrders = salesOrders ?? []
   const revenue30 = periodOrders.reduce((sum, order) => sum + Number(order.total ?? 0), 0)
   const pendingOrders = periodOrders.filter(order => ["nuevo", "confirmado", "preparando"].includes(order.status)).length
@@ -173,6 +196,23 @@ export default async function AdminDashboardPage() {
           label={topClicked?.[0]?.name}
         />
       </div>
+
+      {/* Unified sales channels */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-serif text-xl font-normal text-foreground">Ventas por canal · últimos 30 días</h2>
+            <p className="mt-1 text-xs font-light text-muted-foreground">Las ventas virtuales solo se suman al ingreso cuando el pago está verificado.</p>
+          </div>
+          <Link href="/admin/cierre-caja" className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">Abrir cierre de caja <ArrowRight className="size-3.5"/></Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Ventas físicas</p><p className="mt-2 font-serif text-2xl">{formatPrice(physicalRevenue30)}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">Punto de venta</p></CardContent></Card>
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Ventas virtuales verificadas</p><p className="mt-2 font-serif text-2xl">{formatPrice(virtualRevenue30)}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">Pagos confirmados</p></CardContent></Card>
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Total de ingresos</p><p className="mt-2 font-serif text-2xl">{formatPrice(allChannelRevenue30)}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">Físico + virtual verificado</p></CardContent></Card>
+          <Card><CardContent className="p-5"><p className="text-xs text-muted-foreground">Virtuales pendientes</p><p className="mt-2 font-serif text-2xl">{formatPrice(pendingVirtualRevenue30)}</p><p className="mt-1 text-[0.7rem] text-muted-foreground">No se cuentan como ingreso</p></CardContent></Card>
+        </div>
+      </section>
 
       {/* Sales overview */}
       <section className="space-y-4">
