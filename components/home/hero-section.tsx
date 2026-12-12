@@ -11,10 +11,12 @@ export function HeroSection({
   title,
   subtitle,
   products = [],
+  homepageImages = [],
 }: {
   title?: string | null
   subtitle?: string | null
   products?: Product[]
+  homepageImages?: { id: string; title: string; image_url: string }[]
 }) {
   const showcase = products.filter((product) => product.product_images?.[0]?.url).slice(0, 4)
   const fallbackImages = ["/images/hero-makeup.png", "/images/cat-skincare.png", "/images/cat-maquillaje.png", "/assorted-cosmetics.png"]
@@ -24,7 +26,8 @@ export function HeroSection({
     alt: "Productos de belleza Oromiel",
     name: ["Maquillaje", "Skincare", "Belleza", "Colección"][actualImages.length + index],
   }))
-  const images = [...actualImages, ...fallbackTiles].slice(0, 4)
+  const managedTiles = homepageImages.filter((item) => item.image_url).slice(0, 4).map((item) => ({ src: item.image_url, alt: item.title || "Fotografía de Oromiel", name: item.title || "Oromiel" }))
+  const images = (managedTiles.length ? managedTiles : [...actualImages, ...fallbackTiles]).slice(0, 4)
 
   return (
     <section className="grain relative overflow-hidden bg-background">
