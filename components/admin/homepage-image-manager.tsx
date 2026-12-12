@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react"
 import Image from "next/image"
-import { ArrowDown, ArrowUp, ImagePlus, Loader2, Trash2, Eye, EyeOff, Replace } from "lucide-react"
+import { ArrowDown, ArrowUp, ImagePlus, Loader2, Trash2, Eye, EyeOff, RefreshCw } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 
@@ -94,7 +94,7 @@ export function HomepageImageManager({ initialImages }: { initialImages:HomeImag
      <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex gap-1"><Button size="icon-sm" variant="outline" disabled={busy||index===0} onClick={()=>move(index,-1)} aria-label="Mover arriba"><ArrowUp className="size-4"/></Button><Button size="icon-sm" variant="outline" disabled={busy||index===images.length-1} onClick={()=>move(index,1)} aria-label="Mover abajo"><ArrowDown className="size-4"/></Button></div>
       <div className="flex gap-1">
-       <label className="inline-flex h-8 cursor-pointer items-center gap-1 border border-border/50 px-2 text-xs hover:bg-secondary"><Replace className="size-3.5"/>Reemplazar<input type="file" accept="image/*" className="hidden" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void replaceImage(item,f);e.currentTarget.value=""}}/></label>
+       <label className="inline-flex h-8 cursor-pointer items-center gap-1 border border-border/50 px-2 text-xs hover:bg-secondary"><RefreshCw className="size-3.5"/>Reemplazar<input type="file" accept="image/*" className="hidden" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f)void replaceImage(item,f);e.currentTarget.value=""}}/></label>
        <Button size="sm" variant="outline" disabled={busy} onClick={()=>patch(item,{is_active:!item.is_active})}>{item.is_active?<EyeOff className="mr-1 size-3.5"/>:<Eye className="mr-1 size-3.5"/>}{item.is_active?"Ocultar":"Mostrar"}</Button>
        <Button size="icon-sm" variant="destructive" disabled={busy} onClick={()=>remove(item)} aria-label="Eliminar"><Trash2 className="size-4"/></Button>
       </div>
