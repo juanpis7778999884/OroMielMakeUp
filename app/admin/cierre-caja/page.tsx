@@ -18,7 +18,7 @@ export default async function CashClosingPage() {
   const end = new Date(Date.parse(start) + 86400000).toISOString()
   const [{ data: physical }, { data: virtual }, { data: closures }, { data: existing }, { data: movements }] = await Promise.all([
     supabase.from("pos_sales").select("total,payment_method").gte("created_at", start).lt("created_at", end),
-    supabase.from("orders").select("total,payment_status,status").gte("created_at", start).lt("created_at", end).neq("status", "cancelado"),
+    supabase.from("orders").select("total,payment_status,payment_method,status").gte("created_at", start).lt("created_at", end).neq("status", "cancelado"),
     supabase.from("pos_cash_closures").select("*").order("business_date", { ascending: false }).limit(30),
     supabase.from("pos_cash_closures").select("id").eq("business_date", date).maybeSingle(),
     supabase.from("pos_cash_movements").select("id,business_date,movement_type,category,description,amount,payment_method,created_at").eq("business_date",date).order("created_at",{ascending:false}),
