@@ -87,9 +87,8 @@ export function OrderCommercialControls({
           </select>
           <select value={payStatus} onChange={(e) => setPayStatus(e.target.value)} disabled={locked || busy} className="min-h-10 min-w-0 border border-border bg-background px-2 text-xs">
             <option value="pendiente">Pendiente</option>
-            <option value="reportado">Pago reportado</option>
-            <option value="verificado">Verificado</option>
-            <option value="rechazado">Rechazado</option>
+            <option value="cancelado">Cancelado</option>
+            <option value="verificado">Ya pagó</option>
           </select>
         </div>
         <button type="button" onClick={() => void save("payment")} disabled={locked || busy} className="min-h-9 border border-border px-3 text-xs disabled:opacity-50">
