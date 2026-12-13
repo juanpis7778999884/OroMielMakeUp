@@ -129,9 +129,9 @@ export async function PATCH(request: Request) {
         p_shipping_cost: cost,
       } as never)
     } else if (body.action === "payment") {
-      if (!["efectivo", "transferencia"].includes(body.paymentMethod) ||
+      if (body.paymentMethod !== "transferencia" ||
           !["pendiente", "cancelado", "verificado"].includes(body.paymentStatus)) {
-        return NextResponse.json({ error: "Datos de pago inválidos." }, { status: 400 })
+        return NextResponse.json({ error: "Los pedidos en línea solo admiten transferencia y los estados pendiente, cancelado o ya pagó." }, { status: 400 })
       }
       result = await supabase.rpc("admin_update_order_payment", {
         p_order_id: body.orderId,
