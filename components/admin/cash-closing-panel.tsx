@@ -13,6 +13,9 @@ type Totals = {
   cash: number
   transfer: number
   card: number
+  virtualCash: number
+  cashExpenses: number
+  cashIncome: number
 }
 type Closure = {
   id: string
@@ -31,14 +34,16 @@ type Closure = {
   notes: string | null
   created_at: string
 }
+type CashMovement = { id:string; movement_type:string; category:string; description:string; amount:number; payment_method:string; created_at:string }
 
 function money(value: number) { return formatPrice(Number(value || 0)) }
 
-export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
+export function CashClosingPanel({ date, totals, closures, alreadyClosed, cashMovements }: {
   date: string
   totals: Totals
   closures: Closure[]
   alreadyClosed: boolean
+  cashMovements: CashMovement[]
 }) {
   const router = useRouter()
   const [name, setName] = useState("")
@@ -48,9 +53,29 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
-  const expected = Number(base || 0) + totals.cash
+  const [movementType, setMovementType] = useState("gasto")
+  const [movementCategory, setMovementCategory] = useState("Otros")
+  const [movementDescription, setMovementDescription] = useState("")
+  const [movementAmount, setMovementAmount] = useState("")
+  const [movementMethod, setMovementMethod] = useState("efectivo")
+  const [movementBusy, setMovementBusy] = useState(false)
+  const [movementError, setMovementError] = useState("")
+  const expected = Number(base || 0) + totals.cash + totals.virtualCash + totals.cashIncome - totals.cashExpenses
   const difference = Number(counted || 0) - expected
   const totalSales = totals.physical + totals.virtualVerified
+
+  async function addMovement() {
+    setMovementError("")
+    if (movementCategory.trim().length < 2 || movementDescription.trim().length < 3 || !Number.isFinite(Number(movementAmount)) || Number(movementAmount) <= 0) { setMovementError("Completa categoría, descripción y valor."); return }
+    setMovementBusy(true)
+    try {
+      const response = await fetch("/api/admin/cierre-caja/movimientos",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({businessDate:date,movementType,category:movementCategory,description:movementDescription,amount:Number(movementAmount),paymentMethod:movementMethod})})
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || "No se pudo registrar el movimiento.")
+      setMovementDescription(""); setMovementAmount(""); router.refresh()
+    } catch(e) { setMovementError(e instanceof Error ? e.message : "Error al registrar.") }
+    finally { setMovementBusy(false) }
+  }
 
   async function closeRegister() {
     setError("")
@@ -92,6 +117,24 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
           <Breakdown label="Ventas en efectivo" value={money(totals.cash)}/>
           <Breakdown label="Transferencias" value={money(totals.transfer)}/>
           <Breakdown label="Datáfono" value={money(totals.card)}/>
+          <Breakdown label="Pedidos virtuales en efectivo verificados" value={money(totals.virtualCash)}/>
+          <Breakdown label="Gastos en efectivo" value={money(totals.cashExpenses)}/>
+          <Breakdown label="Ingresos adicionales en efectivo" value={money(totals.cashIncome)}/>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle className="font-serif text-lg font-normal">Movimientos de caja · {date}</CardTitle></CardHeader>
+        <CardContent className="space-y-4">
+          {alreadyClosed ? <p className="text-sm text-muted-foreground">La caja está cerrada; no se admiten nuevos movimientos.</p> : <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            <select value={movementType} onChange={e=>setMovementType(e.target.value)} className="min-h-10 border border-border bg-background px-2 text-sm"><option value="gasto">Gasto / salida</option><option value="ingreso">Ingreso adicional</option></select>
+            <input value={movementCategory} onChange={e=>setMovementCategory(e.target.value)} maxLength={80} placeholder="Categoría" className="min-h-10 border border-border bg-background px-3 text-sm"/>
+            <input value={movementDescription} onChange={e=>setMovementDescription(e.target.value)} maxLength={300} placeholder="Descripción / motivo" className="min-h-10 border border-border bg-background px-3 text-sm"/>
+            <input type="number" min="1" value={movementAmount} onChange={e=>setMovementAmount(e.target.value)} placeholder="Valor COP" className="min-h-10 border border-border bg-background px-3 text-sm"/>
+            <div className="flex gap-2"><select value={movementMethod} onChange={e=>setMovementMethod(e.target.value)} className="min-h-10 min-w-0 flex-1 border border-border bg-background px-2 text-xs"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select><Button onClick={addMovement} disabled={movementBusy}>{movementBusy?"...":"Registrar"}</Button></div>
+          </div>}
+          {movementError&&<p className="text-sm text-destructive">{movementError}</p>}
+          <div className="space-y-2">{cashMovements.map(m=><div key={m.id} className="flex flex-wrap justify-between gap-2 border-t border-border/30 pt-2 text-sm"><span>{m.movement_type==="gasto"?"Salida":"Ingreso"} · {m.category} — <span className="text-muted-foreground">{m.description}</span></span><span className={m.movement_type==="gasto"?"text-destructive":"text-emerald-700"}>{m.movement_type==="gasto"?"−":"+"}{money(Number(m.amount))} · {m.payment_method}</span></div>)}{!cashMovements.length&&<p className="text-xs text-muted-foreground">Sin movimientos adicionales en esta jornada.</p>}</div>
         </CardContent>
       </Card>
 
@@ -116,6 +159,8 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
               <div className="rounded-sm bg-secondary/40 p-4 text-sm">
                 <div className="flex justify-between gap-3"><span className="text-muted-foreground">Base inicial</span><strong>{money(Number(base || 0))}</strong></div>
                 <div className="mt-2 flex justify-between gap-3"><span className="text-muted-foreground">Ventas físicas en efectivo</span><strong>{money(totals.cash)}</strong></div>
+                <div className="mt-2 flex justify-between gap-3"><span className="text-muted-foreground">Pedidos virtuales en efectivo verificados</span><strong>{money(totals.virtualCash)}</strong></div>
+                <div className="mt-2 flex justify-between gap-3"><span className="text-muted-foreground">Ingresos adicionales − gastos</span><strong>{money(totals.cashIncome-totals.cashExpenses)}</strong></div>
                 <div className="mt-2 flex justify-between gap-3 border-t border-border/50 pt-2"><span className="text-muted-foreground">Efectivo esperado</span><strong>{money(expected)}</strong></div>
                 <div className="mt-2 flex justify-between gap-3"><span className="text-muted-foreground">Diferencia (contado − esperado)</span><strong className={counted && difference !== 0 ? difference > 0 ? "text-emerald-700" : "text-destructive" : ""}>{counted ? money(difference) : "—"}</strong></div>
               </div>
@@ -125,7 +170,7 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed }: {
               {error && <p className="text-sm text-destructive">{error}</p>}
               {success && <p className="text-sm text-emerald-700">Cierre guardado correctamente.</p>}
               <Button onClick={closeRegister} disabled={busy}>{busy ? "Guardando..." : "Guardar cierre de caja"}</Button>
-              <p className="text-xs text-muted-foreground">La base inicial se suma a las ventas en efectivo. Transferencias, datáfono y ventas virtuales no se incluyen en el efectivo físico de la caja.</p>
+              <p className="text-xs text-muted-foreground">El efectivo esperado incluye base inicial, ventas en efectivo, pedidos virtuales verificados en efectivo e ingresos, menos gastos. Transferencias y datáfono no se suman al efectivo físico.</p>
             </>
           )}
         </CardContent>
