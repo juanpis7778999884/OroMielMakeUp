@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowLeft, Archive, MessageCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
 import { formatPrice } from "@/lib/format"
+import { UnarchiveOrderControl } from "@/components/admin/unarchive-order-control"
 
 export const revalidate = 0
 
@@ -9,7 +10,7 @@ export default async function ArchivedOrdersPage() {
   const supabase = await createClient()
   const { data: orders, error } = await supabase
     .from("orders")
-    .select("id, order_number, customer_name, customer_phone, subtotal, shipping_cost, total, archived_at, created_at")
+    .select("id, order_number, customer_name, customer_phone, subtotal, shipping_cost, total, archived_at, created_at, order_items(id, product_name, quantity, line_total)")
     .not("archived_at", "is", null)
     .eq("status", "enviado")
     .order("archived_at", { ascending: false })
@@ -46,11 +47,12 @@ export default async function ArchivedOrdersPage() {
                 <p className="mt-1 text-xs text-muted-foreground">Archivado: {order.archived_at ? new Date(order.archived_at).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }) : "Fecha no disponible"}</p>
                 <a href={`https://wa.me/${order.customer_phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 text-xs text-[#159b50] hover:underline"><MessageCircle className="size-3.5"/> Contactar cliente</a>
               </div>
-              <div className="sm:text-right">
+              <div className="flex flex-col items-start gap-3 sm:items-end sm:text-right">
                 <p className="text-[0.62rem] uppercase tracking-wide text-muted-foreground">Valor del pedido</p>
                 <p className="font-serif text-2xl">{formatPrice(order.total)}</p>
                 <p className="text-xs text-muted-foreground">Productos: {formatPrice(order.subtotal)}</p>
                 <p className="text-xs text-muted-foreground">Envío: {order.shipping_cost === null ? "Sin cotizar" : formatPrice(order.shipping_cost)}</p>
+                <UnarchiveOrderControl orderId={order.id}/>
               </div>
             </article>
           ))}
