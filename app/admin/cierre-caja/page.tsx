@@ -40,6 +40,6 @@ export default async function CashClosingPage() {
 
   return <div className="space-y-6">
     <div><p className="text-[0.62rem] uppercase tracking-[0.2em] text-gold">Administración financiera</p><h1 className="font-serif text-3xl font-light">Cierre de caja</h1><p className="mt-1 text-sm text-muted-foreground">Cada fecha inicia una jornada nueva. Los cierres anteriores permanecen en el historial.</p></div>
-    <CashClosingPanel date={date} totals={totals} closures={(closures ?? []) as never[]} alreadyClosed={!!existing} cashMovements={(movements ?? []) as never[]}/>
+    <CashClosingPanel date={date} totals={totals} closures={(closures ?? []) as never[]} alreadyClosed={!!existing} cashMovements={(movements ?? []) as never[]} openingBaseDefault={Number((closures ?? []).find(row => row.business_date < date)?.counted_cash ?? 0)}/>
   </div>
 }
