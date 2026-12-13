@@ -20,8 +20,7 @@ export function OrderItemsEditor({ orderId, items, products, shippingCost, locke
     return sum + (p ? Number(p.price) * row.quantity : 0)
   },0),[rows,products])
   function add() {
-    const p = products.find(x => x.status !== "agotado" && x.stock > 0 && !rows.some(r => r.productId === x.id))
-    if (p) setRows(old => [...old,{productId:p.id,quantity:1}])
+    if (rows.length < 30) setRows(old => [...old,{productId:"",quantity:1}])
   }
   async function save() {
     setBusy(true); setError(""); setSuccess("")
@@ -41,7 +40,7 @@ export function OrderItemsEditor({ orderId, items, products, shippingCost, locke
     </div>
     <div className="space-y-2">{rows.map((row,index)=><div key={index} className="grid gap-2 sm:grid-cols-[1fr_110px_40px]">
       <select value={row.productId} disabled={locked||busy} onChange={e=>setRows(old=>old.map((r,i)=>i===index?{...r,productId:e.target.value}:r))} className="min-h-10 min-w-0 border border-border bg-background px-2 text-xs">
-        <option value="">Selecciona un producto</option>{products.map(p=><option key={p.id} value={p.id} disabled={(p.status==="agotado"||p.stock<=0)&&p.id!==row.productId}>{p.name} · {formatPrice(Number(p.price))} · Stock {p.stock}</option>)}
+        <option value="">Selecciona un producto</option>{products.map(p=><option key={p.id} value={p.id} disabled={((p.status==="agotado"||p.stock<=0)&&p.id!==row.productId)||rows.some((r,i)=>i!==index&&r.productId===p.id)}>{p.name} · {formatPrice(Number(p.price))} · Stock {p.stock}</option>)}
       </select>
       <input aria-label="Cantidad" type="number" min="1" max="99" value={row.quantity} disabled={locked||busy} onChange={e=>setRows(old=>old.map((r,i)=>i===index?{...r,quantity:Math.max(1,Math.min(99,Number(e.target.value)||1))}:r))} className="min-h-10 border border-border bg-background px-3 text-sm"/>
       <button type="button" aria-label="Eliminar producto" disabled={locked||busy||rows.length===1} onClick={()=>setRows(old=>old.filter((_,i)=>i!==index))} className="flex min-h-10 items-center justify-center border border-border text-muted-foreground hover:text-destructive disabled:opacity-40"><Trash2 className="size-4"/></button>
