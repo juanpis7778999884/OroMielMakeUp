@@ -184,7 +184,7 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed, cashMo
               <div><p className="text-xs text-muted-foreground">Fecha</p><p className="font-medium">{item.business_date}</p><p className="text-xs text-muted-foreground">{item.closed_by_name}</p></div>
               <div><p className="text-xs text-muted-foreground">Ventas físicas</p><p>{money(Number(item.physical_sales_total))}</p></div>
               <div><p className="text-xs text-muted-foreground">Ventas virtuales verificadas</p><p>{money(Number(item.virtual_verified_total))}</p></div>
-              <div><p className="text-xs text-muted-foreground">Base · efectivo esperado</p><p>{money(Number(item.opening_base))} · {money(Number(item.expected_cash))}</p><p className="text-xs text-muted-foreground">Contado: {money(Number(item.counted_cash))} · Diferencia: {money(Number(item.cash_difference))}</p></div>
+              <div><p className="text-xs text-muted-foreground">Base · efectivo esperado</p><p>{money(Number(item.opening_base))} · {money(Number(item.expected_cash))}</p><p className="text-xs text-muted-foreground">Contado: {money(Number(item.counted_cash))} · Diferencia: {money(Number(item.cash_difference))}</p><p className="text-xs text-muted-foreground">Gastos: {money(Number(item.cash_expenses ?? 0))} · Ingresos extra: {money(Number(item.cash_income ?? 0))}</p></div>
               {item.notes && <p className="text-xs text-muted-foreground sm:col-span-4">Observaciones: {item.notes}</p>}
             </CardContent></Card>
           ))}</div>}
