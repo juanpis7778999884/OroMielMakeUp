@@ -84,6 +84,19 @@ export async function PATCH(request: Request) {
       result = await supabase.rpc("admin_archive_order", {
         p_order_id: body.orderId,
       } as never)
+    } else if (body.action === "notification_prepared") {
+      if (typeof body.status !== "string" || !["nuevo","confirmado","preparando","enviado","entregado","cancelado"].includes(body.status) ||
+          typeof body.phone !== "string" || typeof body.message !== "string" || body.message.length > 2000) {
+        return NextResponse.json({ error: "Notificación inválida." }, { status: 400 })
+      }
+      const { data: order } = await supabase.from("orders").select("status,customer_phone").eq("id",body.orderId).maybeSingle()
+      if (!order || order.status !== body.status || order.customer_phone !== body.phone) {
+        return NextResponse.json({ error: "El pedido cambió de estado. Actualiza la página." }, { status: 409 })
+      }
+      result = await supabase.from("order_notification_log").insert({
+        order_id: body.orderId, order_status: body.status,
+        phone: body.phone, message: body.message, prepared_by: user.id,
+      })
     } else if (body.action === "edit_items") {
       if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30 ||
           body.items.some((item: { productId?: string; quantity?: number }) =>
