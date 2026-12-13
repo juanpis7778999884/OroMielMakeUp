@@ -176,7 +176,9 @@ begin
          (e->>'quantity')::integer, (e->>'unit_price')::numeric, (e->>'line_total')::numeric
   from jsonb_array_elements(v_new) e;
 
-  update public.orders set subtotal=v_subtotal,total=v_new_total,updated_at=now()
+  update public.orders set subtotal=v_subtotal,total=v_new_total,
+    payment_status = case when payment_status = 'verificado' and v_new_total is distinct from v_old_total then 'pendiente' else payment_status end,
+    updated_at=now()
   where id=p_order_id;
 
   insert into public.order_edit_history(
