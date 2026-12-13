@@ -90,6 +90,8 @@ export async function PATCH(request: Request) {
       result = await supabase.rpc("admin_archive_order", {
         p_order_id: body.orderId,
       } as never)
+    } else if (body.action === "unarchive") {
+      result = await supabase.rpc("admin_unarchive_order", { p_order_id: body.orderId } as never)
     } else if (body.action === "notification_prepared") {
       if (typeof body.status !== "string" || !["nuevo","confirmado","preparando","enviado","entregado","cancelado"].includes(body.status) ||
           typeof body.phone !== "string" || typeof body.message !== "string" || body.message.length > 2000) {
@@ -128,7 +130,7 @@ export async function PATCH(request: Request) {
       } as never)
     } else if (body.action === "payment") {
       if (!["efectivo", "transferencia"].includes(body.paymentMethod) ||
-          !["pendiente", "reportado", "verificado", "rechazado"].includes(body.paymentStatus)) {
+          !["pendiente", "cancelado", "verificado"].includes(body.paymentStatus)) {
         return NextResponse.json({ error: "Datos de pago inválidos." }, { status: 400 })
       }
       result = await supabase.rpc("admin_update_order_payment", {
