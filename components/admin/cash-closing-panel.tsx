@@ -44,6 +44,7 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed, cashMo
   closures: Closure[]
   alreadyClosed: boolean
   cashMovements: CashMovement[]
+  openingBaseDefault: number
 }) {
   const router = useRouter()
   const [name, setName] = useState("")
