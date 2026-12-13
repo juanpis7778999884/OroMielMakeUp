@@ -64,6 +64,20 @@ export function ProductDetail({ product, related, whatsapp }: Props) {
   const soldOut = product.status === "agotado" || product.stock <= 0
 
   const waUrl = buildProductWhatsAppUrl(whatsapp, product.name, product.price)
+function handleWhatsAppClick() {
+  const blob = new Blob(
+    [
+      JSON.stringify({
+        productId: product.id,
+        type: "whatsapp",
+      }),
+    ],
+    { type: "application/json" },
+  )
+
+  navigator.sendBeacon("/api/track", blob)
+}
+
 
   useEffect(() => {
     navigator.sendBeacon("/api/track", JSON.stringify({ productId: product.id, type: "view" }))
@@ -288,7 +302,14 @@ export function ProductDetail({ product, related, whatsapp }: Props) {
                   <Button
                     size="lg"
                     className="flex-1 gap-2 rounded-none border border-[#25D366] bg-[#25D366] px-6 py-3 text-[0.7rem] font-medium tracking-[0.15em] uppercase text-white transition-colors duration-500 hover:bg-[#1eaf54]"
-                    render={<a href={waUrl} target="_blank" rel="noopener noreferrer" />}
+                   render={
+  <a
+    href={waUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    onClick={handleWhatsAppClick}
+  />
+}
                   >
                     <MessageCircle className="size-4" strokeWidth={1.5} />
                     Consultar por WhatsApp
