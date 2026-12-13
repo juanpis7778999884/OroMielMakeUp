@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Search, Pencil, Package, SlidersHorizontal, X } from "lucide-react"
@@ -15,6 +15,7 @@ export function ProductFilters({ products, categories }: { products: Product[]; 
   const [category, setCategory] = useState("todos")
   const [status, setStatus] = useState("todos")
   const [stock, setStock] = useState("todos")
+  const resultsRef = useRef<HTMLDivElement>(null)
 
   const filtered = useMemo(() => products.filter((p) => {
     const q = search.trim().toLocaleLowerCase()
@@ -27,6 +28,11 @@ export function ProductFilters({ products, categories }: { products: Product[]; 
     if (stock === "abundante" && p.stock <= 5) return false
     return true
   }), [products, search, category, status, stock])
+
+  useEffect(() => {
+    if (!search && category === "todos" && status === "todos" && stock === "todos") return
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }, [search, category, status, stock])
 
   const clear = () => { setSearch(""); setCategory("todos"); setStatus("todos"); setStock("todos") }
   const hasFilters = search || category !== "todos" || status !== "todos" || stock !== "todos"
@@ -56,6 +62,7 @@ export function ProductFilters({ products, categories }: { products: Product[]; 
         {hasFilters && <span>Filtros activos</span>}
       </div>
 
+      <div ref={resultsRef} id="product-filter-results" className="scroll-mt-24">
       {filtered.length === 0 ? (
         <div className="border border-border/30 p-12 text-center">
           <Package className="mx-auto size-9 text-muted-foreground/30"/>
@@ -86,6 +93,7 @@ export function ProductFilters({ products, categories }: { products: Product[]; 
           </div>
         </>
       )}
+      </div>
     </div>
   )
 }
