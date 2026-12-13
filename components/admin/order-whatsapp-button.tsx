@@ -13,6 +13,6 @@ export function OrderWhatsAppButton({orderNumber,customerName,phone,status,total
     cancelado:"Hola "+customerName+". Te informamos que tu pedido "+orderNumber+" fue cancelado. Si tienes alguna duda, estamos atentos para ayudarte. OroMiel MakeUp."
   }
   const text = messages[status] || ("Hola "+customerName+", te compartimos una actualización de tu pedido "+orderNumber+": "+(labels[status]||status)+".")
-  const normalized = phone.replace(/\\D/g,"")
+  const normalized = phone.replace(/\D/g,"")
   return <a href={"https://wa.me/"+normalized+"?text="+encodeURIComponent(text)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 border border-[#159b50]/30 px-3 text-xs text-[#159b50] hover:bg-[#159b50]/5"><MessageCircle className="size-3.5"/> WhatsApp · {labels[status]||status}</a>
 }
