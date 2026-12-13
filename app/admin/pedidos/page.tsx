@@ -5,6 +5,8 @@ import { formatPrice } from "@/lib/format"
 import { OrderStatusControl } from "@/components/admin/order-status-control"
 import { OrderCommercialControls } from "@/components/admin/order-commercial-controls"
 import { ArchiveOrderControl } from "@/components/admin/archive-order-control"
+import { OrderItemsEditor } from "@/components/admin/order-items-editor"
+import { OrderWhatsAppButton } from "@/components/admin/order-whatsapp-button"
 
 export const revalidate = 0
 
@@ -17,11 +19,13 @@ export default async function AdminOrdersPage() {
   const supabase = await createClient()
   const { data: orders, error } = await supabase
     .from("orders")
-    .select("*, order_items(id, product_name, quantity, unit_price, line_total)")
+    .select("*, order_items(id, product_id, product_name, quantity, unit_price, line_total)")
     .neq("status", "cancelado")
     .is("archived_at", null)
     .order("created_at", { ascending: false })
     .limit(100)
+
+  const { data: editableProducts } = await supabase.from("products").select("id,name,price,stock,status").order("name").limit(2000)
 
   const { count: newCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "nuevo").is("archived_at", null)
   const { count: preparingCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).in("status", ["confirmado", "preparando"]).is("archived_at", null)
@@ -80,6 +84,7 @@ export default async function AdminOrdersPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <OrderStatusControl orderId={order.id} status={order.status}/>
+                    <OrderWhatsAppButton orderNumber={order.order_number} customerName={order.customer_name} phone={order.customer_phone} status={order.status} total={Number(order.total)} city={order.city}/>
                     {order.status === "enviado" && <ArchiveOrderControl orderId={order.id}/>}
                   </div>
                 </div>
@@ -112,6 +117,13 @@ export default async function AdminOrdersPage() {
                     ))}
                   </div>
                 </div>
+                <OrderItemsEditor
+                  orderId={order.id}
+                  items={(order.order_items ?? []).map((item: {product_id:string|null;quantity:number}) => ({product_id:item.product_id,quantity:item.quantity}))}
+                  products={(editableProducts ?? []).map(p => ({...p,price:Number(p.price)}))}
+                  shippingCost={order.shipping_cost === null ? null : Number(order.shipping_cost)}
+                  locked={["enviado","entregado","cancelado"].includes(order.status)}
+                />
                 <OrderCommercialControls
                   orderId={order.id}
                   subtotal={Number(order.subtotal)}
