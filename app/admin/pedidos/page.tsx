@@ -84,7 +84,7 @@ export default async function AdminOrdersPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <OrderStatusControl orderId={order.id} status={order.status}/>
-                    <OrderWhatsAppButton orderNumber={order.order_number} customerName={order.customer_name} phone={order.customer_phone} status={order.status} total={Number(order.total)} city={order.city}/>
+                    <OrderWhatsAppButton orderId={order.id} orderNumber={order.order_number} customerName={order.customer_name} phone={order.customer_phone} status={order.status} total={Number(order.total)} city={order.city}/>
                     {order.status === "enviado" && <ArchiveOrderControl orderId={order.id}/>}
                   </div>
                 </div>
