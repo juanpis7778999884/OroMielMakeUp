@@ -31,6 +31,8 @@ type Closure = {
   expected_cash: number
   counted_cash: number
   cash_difference: number
+  cash_expenses?: number | null
+  cash_income?: number | null
   notes: string | null
   created_at: string
 }
