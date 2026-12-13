@@ -69,6 +69,7 @@ export function CatalogBrowser({
   const [searchInput, setSearchInput] = useState(activeSearch)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null)
   const loadMoreRef = useRef<HTMLDivElement>(null)
+  const resultsRef = useRef<HTMLDivElement>(null)
 
   function handleSearchInput(value: string) {
     setSearchInput(value)
@@ -120,6 +121,12 @@ export function CatalogBrowser({
     observer.observe(target)
     return () => observer.disconnect()
   }, [handleLoadMore, hasMore, loading])
+
+  useEffect(() => {
+    if (!activeSearch) return
+    const timer = window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120)
+    return () => window.clearTimeout(timer)
+  }, [activeSearch, initialProducts])
 
   useEffect(() => {
     setProducts(initialProducts)
@@ -269,6 +276,7 @@ export function CatalogBrowser({
       </AnimatePresence>
 
       {/* Product grid */}
+      <div ref={resultsRef} id="catalog-results" className="scroll-mt-24">
       {products.length > 0 ? (
         <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => (
@@ -301,6 +309,8 @@ export function CatalogBrowser({
           )}
         </div>
       )}
+
+      </div>
 
       {/* Infinite scroll trigger + manual fallback */}
       {hasMore && <div ref={loadMoreRef} className="h-2 w-full" aria-hidden="true" />}
