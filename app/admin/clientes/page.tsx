@@ -41,12 +41,12 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
         <Metric icon={<Crown className="size-4"/>} label="Alto valor (≥ $500.000)" value={highValue}/>
         <Metric icon={<UserPlus className="size-4"/>} label="Una compra o menos" value={newCustomers}/>
       </div>
-      <form className="flex flex-wrap gap-2 border border-border/50 p-3">
+      <form action="/admin/clientes#resultados" className="flex flex-wrap gap-2 border border-border/50 p-3">
         <div className="flex min-w-[220px] flex-1 items-center gap-2 border border-border px-3"><Search className="size-4 text-muted-foreground"/><input name="q" defaultValue={searchQuery} placeholder="Buscar nombre, teléfono o ciudad..." className="h-10 w-full bg-transparent text-sm outline-none"/></div>
         <select name="segment" defaultValue={segment} className="h-10 border border-border bg-background px-3 text-sm"><option value="todos">Todos los segmentos</option><option value="nuevo">Nuevos</option><option value="recurrente">Recurrentes</option><option value="frecuente">Frecuentes</option><option value="inactivo">Inactivos (+90 días)</option></select>
         <button className="h-10 bg-foreground px-4 text-xs text-background">Filtrar</button>
       </form>
-      <div className="flex items-center justify-between"><h2 className="font-serif text-xl">Directorio de clientes</h2><span className="text-xs text-muted-foreground">{enriched.length} resultados</span></div>
+      <div id="resultados" className="scroll-mt-24 flex items-center justify-between"><h2 className="font-serif text-xl">Directorio de clientes</h2><span className="text-xs text-muted-foreground">{enriched.length} resultados</span></div>
       <div className="overflow-x-auto border border-border/50"><table className="w-full min-w-[820px] text-left text-sm">
         <thead className="bg-secondary/40 text-xs text-muted-foreground"><tr><th className="p-3 font-normal">Cliente</th><th className="p-3 font-normal">Ubicación</th><th className="p-3 font-normal">Pedidos</th><th className="p-3 font-normal">Total comprado</th><th className="p-3 font-normal">Última compra</th><th className="p-3 font-normal">Segmento</th><th className="p-3"/></tr></thead>
         <tbody className="divide-y divide-border/30">{enriched.map(customer=><tr key={customer.id} className="hover:bg-secondary/20">
