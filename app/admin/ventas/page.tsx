@@ -1,4 +1,5 @@
 import Link from "next/link"
+import type { ReactNode } from "react"
 import { redirect } from "next/navigation"
 import { ArrowLeft, ShoppingBag, Store, Wallet } from "lucide-react"
 import { createClient } from "@/lib/supabase/server"
@@ -44,6 +45,6 @@ export default async function AdminSalesPage() {
     <div className="flex flex-wrap gap-3 text-xs"><Link className="underline underline-offset-4" href="/admin/ventas-fisicas/historial">Historial POS</Link><Link className="underline underline-offset-4" href="/admin/pedidos">Gestionar pedidos</Link><Link className="underline underline-offset-4" href="/admin/cierre-caja">Cierre de caja</Link></div>
   </div>
 }
-function Metric({title,value,detail,icon}:{title:string;value:number;detail:string;icon:React.ReactNode}) {
+function Metric({title,value,detail,icon}:{title:string;value:number;detail:string;icon:ReactNode}) {
   return <div className="border border-border/50 bg-background p-4"><div className="flex items-center justify-between text-muted-foreground"><p className="text-xs">{title}</p>{icon}</div><p className="mt-2 font-serif text-2xl">{formatPrice(value)}</p><p className="mt-1 text-[0.68rem] text-muted-foreground">{detail}</p></div>
 }
