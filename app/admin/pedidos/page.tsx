@@ -130,7 +130,7 @@ export default async function AdminOrdersPage() {
                   shippingCost={order.shipping_cost === null ? null : Number(order.shipping_cost)}
                   paymentMethod={order.payment_method}
                   paymentStatus={order.payment_status}
-                  locked={["enviado","entregado","cancelado"].includes(order.status)}
+                  locked={["entregado","cancelado"].includes(order.status)}
                 />
               </article>
             )
