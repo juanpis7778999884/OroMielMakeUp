@@ -1,6 +1,9 @@
 -- Recuperación de pedidos archivados y estados de pago simplificados.
 -- Desarchivar solo quita la marca de archivo; no cambia estado, pago, total ni inventario.
 
+alter table public.orders
+  drop constraint if exists orders_payment_status_check;
+
 update public.orders
 set payment_status = case
   when payment_status = 'reportado' then 'pendiente'
@@ -8,9 +11,6 @@ set payment_status = case
   else payment_status
 end
 where payment_status in ('reportado', 'rechazado');
-
-alter table public.orders
-  drop constraint if exists orders_payment_status_check;
 
 alter table public.orders
   add constraint orders_payment_status_check
