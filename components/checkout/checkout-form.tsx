@@ -155,10 +155,11 @@ export function CheckoutForm() {
         </div>
         <div className="my-5 border-t border-border/60 pt-4">
           <div className="flex justify-between text-xs text-muted-foreground"><span>{itemCount} productos</span><span>{formatPrice(total)}</span></div>
+          <div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>Método de pago</span><span>Transferencia</span></div>
           <div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>Envío</span><span>Por confirmar</span></div>
           <div className="mt-4 flex items-end justify-between"><span className="text-[0.65rem] tracking-[0.16em] uppercase">Subtotal</span><strong className="font-serif text-3xl font-light tabular-nums">{formatPrice(total)}</strong></div>
         </div>
-        <p className="mb-4 flex gap-2 text-[0.68rem] leading-relaxed text-muted-foreground"><ShieldCheck className="size-4 shrink-0 text-gold"/> Tu pedido quedará registrado en la tienda. El costo del envío y la disponibilidad se confirman por WhatsApp.</p>
+        <p className="mb-4 flex gap-2 text-[0.68rem] leading-relaxed text-muted-foreground"><ShieldCheck className="size-4 shrink-0 text-gold"/> Los pedidos de la tienda se pagan por transferencia. Los datos para realizarla se confirman por WhatsApp junto con el costo del envío y la disponibilidad.</p>
         <button disabled={submitting} type="submit" className="flex min-h-12 w-full items-center justify-center gap-2 bg-[#25D366] px-4 py-3 text-[0.67rem] font-semibold tracking-[0.13em] uppercase text-white transition hover:bg-[#1eaf54] disabled:cursor-wait disabled:opacity-60">
           {submitting ? <LoaderCircle className="size-4 animate-spin"/> : <MessageCircle className="size-4"/>}
           {submitting ? "Registrando pedido..." : "Registrar y continuar a WhatsApp"}
