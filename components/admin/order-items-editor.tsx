@@ -28,7 +28,7 @@ export function OrderItemsEditor({ orderId, items, products, shippingCost, locke
       const response = await fetch("/api/orders",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId,action:"edit_items",items:rows.map(r=>({productId:r.productId,quantity:r.quantity}))})})
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || "No se pudo actualizar el pedido.")
-      setSuccess("Pedido actualizado. Nuevo total: " + formatPrice(Number(result.total)) + ".")
+      setSuccess("Pedido actualizado. Nuevo total: " + formatPrice(Number(result.total)) + ". Diferencia: " + (Number(result.difference) > 0 ? "+" : "") + formatPrice(Number(result.difference)) + ". Si el pago estaba verificado, quedó pendiente de revisión porque cambió el total.")
       router.refresh()
     } catch(e) { setError(e instanceof Error ? e.message : "No se pudo guardar.") }
     finally { setBusy(false) }
