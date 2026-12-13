@@ -94,7 +94,7 @@ export async function PATCH(request: Request) {
       result = await supabase.rpc("admin_unarchive_order", { p_order_id: body.orderId } as never)
     } else if (body.action === "notification_prepared") {
       if (typeof body.status !== "string" || !["nuevo","confirmado","preparando","enviado","entregado","cancelado"].includes(body.status) ||
-          typeof body.phone !== "string" || typeof body.message !== "string" || body.message.length > 2000) {
+          typeof body.phone !== "string" || typeof body.message !== "string" || body.message.length > 5000) {
         return NextResponse.json({ error: "Notificación inválida." }, { status: 400 })
       }
       const { data: order } = await supabase.from("orders").select("status,customer_phone").eq("id",body.orderId).maybeSingle()
