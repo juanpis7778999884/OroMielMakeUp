@@ -94,8 +94,21 @@ begin
   into v_old from public.order_items where order_id = p_order_id;
 
   if exists (
-    select 1 from jsonb_array_elements(p_items) e
-    where coalesce(e->>'product_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+    select 1
+    from jsonb_array_elements(p_items) e
+    where coalesce(e->>'product_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+       or coalesce(e->>'quantity','') !~ '^[0-9]{1,3}$'
+  ) then
+    raise exception 'Hay productos o cantidades inválidas';
+  end if;
+
+  if exists (
+    select 1
+    from jsonb_array_elements(p_items) e
+    where (e->>'quantity')::integer < 1 or (e->>'quantity')::integer > 99
+  ) then
+    raise exception 'La cantidad debe estar entre 1 y 99';
+  end if;
 
   if exists (
     select 1 from (
@@ -370,7 +383,9 @@ grant execute on function public.admin_close_cash_register(date,text,numeric,num
          (e->>'quantity')::integer, (e->>'unit_price')::numeric, (e->>'line_total')::numeric
   from jsonb_array_elements(v_new) e;
 
-  update public.orders set subtotal=v_subtotal,total=v_new_total,updated_at=now()
+  update public.orders set subtotal=v_subtotal,total=v_new_total,
+    payment_status = case when payment_status = 'verificado' and v_new_total is distinct from v_old_total then 'pendiente' else payment_status end,
+    updated_at=now()
   where id=p_order_id;
 
   insert into public.order_edit_history(
