@@ -29,6 +29,7 @@ import { logout } from "@/lib/actions/auth"
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/pedidos", label: "Pedidos", icon: ShoppingCart },
+  { href: "/admin/ventas", label: "Ventas", icon: Wallet },
   { href: "/admin/ventas-fisicas", label: "Venta física", icon: Store },
   { href: "/admin/ventas-fisicas/historial", label: "Historial ventas", icon: ReceiptText },
   { href: "/admin/cierre-caja", label: "Cierre de caja", icon: Wallet },
