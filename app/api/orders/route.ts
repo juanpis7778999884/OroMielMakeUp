@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json()
     const {
-      customerName, customerPhone, deliveryMethod, department, city,
+      customerName, customerPhone, customerDocument, deliveryMethod, department, city,
       neighborhood, address, reference, notes, items,
     } = body ?? {}
 
@@ -34,10 +34,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Hay productos o cantidades inválidas en el carrito." }, { status: 400 })
     }
 
+    const cleanDocument = typeof customerDocument === "string" ? customerDocument.replace(/\D/g, "") : ""
+    if (cleanDocument && !/^\d{5,15}$/.test(cleanDocument)) {
+      return NextResponse.json({ error: "La cédula debe contener entre 5 y 15 dígitos." }, { status: 400 })
+    }
+
     const supabase = await createClient()
-    const { data, error } = await supabase.rpc("create_customer_order", {
+    const { data, error } = await supabase.rpc("create_customer_order_with_document", {
       p_customer_name: customerName.trim(),
       p_customer_phone: customerPhone.trim(),
+      p_customer_document: cleanDocument || null,
       p_delivery_method: deliveryMethod,
       p_department: department.trim(),
       p_city: city.trim(),

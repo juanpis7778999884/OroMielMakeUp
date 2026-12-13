@@ -10,7 +10,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
   const { q: searchQuery, segment: selectedSegment } = await searchParams
   const supabase = await createClient()
   const [{ data: customers, error }, { count: totalCount }] = await Promise.all([
-    supabase.from("customers").select("id, full_name, phone, city, department, last_order_at, tags, orders(id,total,status,created_at)").order("last_order_at", { ascending: false, nullsFirst: false }).limit(1000),
+    supabase.from("customers").select("id, full_name, phone, national_id, city, department, last_order_at, tags, orders(id,total,status,created_at)").order("last_order_at", { ascending: false, nullsFirst: false }).limit(1000),
     supabase.from("customers").select("id", { count: "exact", head: true }),
   ])
   const q = (searchQuery ?? "").trim().toLocaleLowerCase("es")
@@ -24,7 +24,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
     const group = validOrders.length >= 5 ? "frecuente" : validOrders.length >= 2 ? "recurrente" : days > 90 ? "inactivo" : "nuevo"
     return { ...customer, orderCount: validOrders.length, spent, group, last }
   }).filter(customer => {
-    const matches = !q || [customer.full_name, customer.phone, customer.city, customer.department].some(value => String(value ?? "").toLocaleLowerCase("es").includes(q))
+    const matches = !q || [customer.full_name, customer.phone, customer.national_id, customer.city, customer.department].some(value => String(value ?? "").toLocaleLowerCase("es").includes(q))
     return matches && (segment === "todos" || customer.group === segment)
   }).sort((a,b) => b.spent - a.spent)
 
@@ -42,7 +42,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
         <Metric icon={<UserPlus className="size-4"/>} label="Una compra o menos" value={newCustomers}/>
       </div>
       <form action="/admin/clientes#resultados" className="flex flex-wrap gap-2 border border-border/50 p-3">
-        <div className="flex min-w-[220px] flex-1 items-center gap-2 border border-border px-3"><Search className="size-4 text-muted-foreground"/><input name="q" defaultValue={searchQuery} placeholder="Buscar nombre, teléfono o ciudad..." className="h-10 w-full bg-transparent text-sm outline-none"/></div>
+        <div className="flex min-w-[220px] flex-1 items-center gap-2 border border-border px-3"><Search className="size-4 text-muted-foreground"/><input name="q" defaultValue={searchQuery} placeholder="Buscar nombre, cédula, teléfono o ciudad..." className="h-10 w-full bg-transparent text-sm outline-none"/></div>
         <select name="segment" defaultValue={segment} className="h-10 border border-border bg-background px-3 text-sm"><option value="todos">Todos los segmentos</option><option value="nuevo">Nuevos</option><option value="recurrente">Recurrentes</option><option value="frecuente">Frecuentes</option><option value="inactivo">Inactivos (+90 días)</option></select>
         <button className="h-10 bg-foreground px-4 text-xs text-background">Filtrar</button>
       </form>
@@ -50,7 +50,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
       <div className="overflow-x-auto border border-border/50"><table className="w-full min-w-[820px] text-left text-sm">
         <thead className="bg-secondary/40 text-xs text-muted-foreground"><tr><th className="p-3 font-normal">Cliente</th><th className="p-3 font-normal">Ubicación</th><th className="p-3 font-normal">Pedidos</th><th className="p-3 font-normal">Total comprado</th><th className="p-3 font-normal">Última compra</th><th className="p-3 font-normal">Segmento</th><th className="p-3"/></tr></thead>
         <tbody className="divide-y divide-border/30">{enriched.map(customer=><tr key={customer.id} className="hover:bg-secondary/20">
-          <td className="p-3"><p className="font-medium">{customer.full_name}</p><p className="text-xs text-muted-foreground">{customer.phone}</p>{customer.tags?.length>0&&<p className="mt-1 text-[0.65rem] text-gold">{customer.tags.join(" · ")}</p>}</td>
+          <td className="p-3"><p className="font-medium">{customer.full_name}</p><p className="text-xs text-muted-foreground">{customer.phone}</p>{customer.national_id && <p className="text-xs text-muted-foreground">C.C. {customer.national_id}</p>}{customer.tags?.length>0&&<p className="mt-1 text-[0.65rem] text-gold">{customer.tags.join(" · ")}</p>}</td>
           <td className="p-3 text-xs text-muted-foreground">{[customer.city,customer.department].filter(Boolean).join(", ")||"Sin ubicación"}</td>
           <td className="p-3 tabular-nums">{customer.orderCount}</td><td className="p-3 tabular-nums">{formatPrice(customer.spent)}</td>
           <td className="p-3 text-xs text-muted-foreground">{customer.last?new Date(customer.last).toLocaleDateString("es-CO",{timeZone:"America/Bogota"}):"Sin compras"}</td>

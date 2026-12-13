@@ -13,6 +13,7 @@ export function CheckoutForm() {
   const [deliveryMethod, setDeliveryMethod] = useState<"local" | "national">("local")
   const [customerName, setCustomerName] = useState("")
   const [customerPhone, setCustomerPhone] = useState("")
+  const [customerDocument, setCustomerDocument] = useState("")
   const [department, setDepartment] = useState("Santander")
   const [city, setCity] = useState("El Carmen de Chucurí")
   const [neighborhood, setNeighborhood] = useState("")
@@ -32,7 +33,7 @@ export function CheckoutForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerName, customerPhone, deliveryMethod, department,
+          customerName, customerPhone, customerDocument, deliveryMethod, department,
           // La validación SQL compara el municipio sin tilde; normalizamos el valor enviado.
           city: deliveryMethod === "local" ? "El Carmen de Chucuri" : city,
           neighborhood, address, reference, notes,
@@ -97,6 +98,10 @@ export function CheckoutForm() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nombre completo" value={customerName} onChange={setCustomerName} placeholder="Nombre y apellido" required />
             <Field label="WhatsApp de contacto" value={customerPhone} onChange={setCustomerPhone} placeholder="300 123 4567" required type="tel" />
+            <div className="sm:col-span-2">
+              <Field label="Cédula (opcional)" value={customerDocument} onChange={setCustomerDocument} placeholder="Número de cédula" />
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">Tu cédula se utilizará únicamente para nuestro registro interno de clientes y para reconocer a nuestros clientes frecuentes. No se usará para ningún otro propósito.</p>
+            </div>
           </div>
         </section>
 
