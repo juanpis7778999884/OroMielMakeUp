@@ -122,7 +122,7 @@ export default async function AdminOrdersPage() {
                   items={(order.order_items ?? []).map((item: {product_id:string|null;quantity:number}) => ({product_id:item.product_id,quantity:item.quantity}))}
                   products={(editableProducts ?? []).map(p => ({...p,price:Number(p.price)}))}
                   shippingCost={order.shipping_cost === null ? null : Number(order.shipping_cost)}
-                  locked={["enviado","entregado","cancelado"].includes(order.status)}
+                  locked={["entregado","cancelado"].includes(order.status)}
                 />
                 <OrderCommercialControls
                   orderId={order.id}
