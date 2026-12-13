@@ -69,6 +69,8 @@ declare
   v_old_total numeric(12,2);
   v_new_total numeric(12,2);
   v_delta integer;
+  v_stock_before integer;
+  v_stock_after integer;
   v_reserved boolean;
 begin
   if not public.admin_has_permission('manage_orders') then
@@ -120,6 +122,7 @@ begin
     ) then raise exception 'El producto % está agotado', v_product.name; end if;
 
     if v_reserved then
+      v_stock_before := v_product.stock;
       select coalesce(sum(quantity),0)::integer into v_delta
       from public.order_items where order_id = p_order_id and product_id = v_product.id;
       v_delta := v_item.quantity - v_delta;
@@ -129,10 +132,14 @@ begin
           updated_at = now()
         where id = v_product.id and stock >= v_delta;
         if not found then raise exception 'Stock insuficiente para %', v_product.name; end if;
+        insert into public.inventory_movements(product_id,quantity_change,stock_before,stock_after,movement_type,reason,order_id,created_by)
+        values(v_product.id,-v_delta,v_stock_before,v_stock_before-v_delta,'ajuste','Ajuste por edición del pedido '||v_order.order_number,p_order_id,auth.uid());
       elsif v_delta < 0 then
         update public.products set stock = stock + abs(v_delta),
           status = case when status = 'agotado' then 'activo'::public.product_status else status end,
           updated_at = now() where id = v_product.id;
+        insert into public.inventory_movements(product_id,quantity_change,stock_before,stock_after,movement_type,reason,order_id,created_by)
+        values(v_product.id,abs(v_delta),v_stock_before,v_stock_before+abs(v_delta),'ajuste','Devolución por edición del pedido '||v_order.order_number,p_order_id,auth.uid());
       end if;
     end if;
     v_subtotal := v_subtotal + v_product.price * v_item.quantity;
@@ -152,9 +159,12 @@ begin
         and not exists (select 1 from jsonb_array_elements(p_items) e where (e->>'product_id')::uuid = oi.product_id)
       group by oi.product_id order by oi.product_id
     loop
+      select stock into v_stock_before from public.products where id=v_item.product_id for update;
       update public.products set stock = stock + v_item.quantity,
         status = case when status = 'agotado' then 'activo'::public.product_status else status end,
-        updated_at = now() where id = v_item.product_id;
+        updated_at = now() where id = v_item.product_id returning stock into v_stock_after;
+      insert into public.inventory_movements(product_id,quantity_change,stock_before,stock_after,movement_type,reason,order_id,created_by)
+      values(v_item.product_id,v_item.quantity,v_stock_before,v_stock_after,'ajuste','Devolución por retiro del pedido '||v_order.order_number,p_order_id,auth.uid());
     end loop;
   end if;
 
