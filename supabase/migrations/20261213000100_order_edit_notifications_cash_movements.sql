@@ -34,7 +34,7 @@ create policy "Admins can read order notification log" on public.order_notificat
 for select to authenticated using (public.admin_has_permission('manage_orders'));
 drop policy if exists "Admins can insert order notification log" on public.order_notification_log;
 create policy "Admins can insert order notification log" on public.order_notification_log
-for insert to authenticated with check (public.admin_has_permission('manage_orders'));
+for insert to authenticated with check (public.admin_has_permission('manage_orders') and prepared_by = auth.uid());
 
 create table if not exists public.pos_cash_movements (
   id uuid primary key default gen_random_uuid(),
