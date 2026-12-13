@@ -84,6 +84,20 @@ export async function PATCH(request: Request) {
       result = await supabase.rpc("admin_archive_order", {
         p_order_id: body.orderId,
       } as never)
+    } else if (body.action === "edit_items") {
+      if (!Array.isArray(body.items) || body.items.length < 1 || body.items.length > 30 ||
+          body.items.some((item: { productId?: string; quantity?: number }) =>
+            typeof item.productId !== "string" || !UUID_RE.test(item.productId) ||
+            !Number.isInteger(item.quantity) || (item.quantity ?? 0) < 1 || (item.quantity ?? 0) > 99
+          )) {
+        return NextResponse.json({ error: "La lista de productos no es válida." }, { status: 400 })
+      }
+      result = await supabase.rpc("admin_edit_order_items", {
+        p_order_id: body.orderId,
+        p_items: body.items.map((item: { productId: string; quantity: number }) => ({
+          product_id: item.productId, quantity: item.quantity,
+        })),
+      } as never)
     } else if (body.action === "shipping") {
       const cost = Number(body.shippingCost)
       if (!Number.isFinite(cost) || cost < 0 || cost > 10000000) {
@@ -108,7 +122,7 @@ export async function PATCH(request: Request) {
     }
 
     if (result.error) return NextResponse.json({ error: result.error.message }, { status: 400 })
-    return NextResponse.json({ ok: true })
+    return NextResponse.json({ ok: true, ...(body.action === "edit_items" ? result.data : {}) })
   } catch {
     return NextResponse.json({ error: "No se pudo actualizar el pedido." }, { status: 500 })
   }
