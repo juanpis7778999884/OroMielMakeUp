@@ -120,6 +120,9 @@ begin
     if v_product.status = 'agotado' and not exists (
       select 1 from public.order_items oi where oi.order_id = p_order_id and oi.product_id = v_product.id
     ) then raise exception 'El producto % está agotado', v_product.name; end if;
+    if not v_reserved and v_product.stock < v_item.quantity then
+      raise exception 'Stock insuficiente para % (disponibles: %)', v_product.name, v_product.stock;
+    end if;
 
     if v_reserved then
       v_stock_before := v_product.stock;
