@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { Search, ShoppingBag, Plus, Minus, Trash2, Store, ReceiptText, PackagePlus, CheckCircle2 } from "lucide-react"
@@ -37,12 +37,18 @@ export function PosRegister({
   const [success, setSuccess] = useState<{ saleNumber: string; total: number } | null>(null)
   const [showNewProduct, setShowNewProduct] = useState(false)
   const [newProduct, setNewProduct] = useState({ name: "", price: "", stock: "1", categoryId: "", description: "" })
+  const resultsRef = useRef<HTMLDivElement>(null)
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesSearch = product.name.toLocaleLowerCase("es").includes(search.toLocaleLowerCase("es"))
     const matchesCategory = categoryId === "all" || product.category_id === categoryId
     return matchesSearch && matchesCategory
   }), [products, search, categoryId])
+
+  useEffect(() => {
+    if (!search.trim() && categoryId === "all") return
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }, [search, categoryId])
 
   const total = cart.reduce((sum, line) => sum + Number(line.product.price) * line.quantity, 0)
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
