@@ -211,11 +211,11 @@ export function PosRegister({
             </form>
           )}
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={resultsRef} id="pos-product-results" className="scroll-mt-24 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product) => (
               <button key={product.id} type="button" disabled={product.stock < 1} onClick={() => addProduct(product)} className="group flex min-w-0 items-center gap-3 border border-border/30 bg-card p-3 text-left transition hover:border-foreground/30 hover:bg-muted/20 disabled:cursor-not-allowed disabled:opacity-45">
                 <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden bg-secondary/50">
-                  {product.image ? <Image src={product.image} alt={product.name} fill sizes="56px" className="object-cover" unoptimized /> : <ShoppingBag className="size-5 text-muted-foreground/40" />}
+                  {product.image ? <Image src={product.image} alt={product.name} fill sizes="56px" className="object-contain p-1" unoptimized /> : <ShoppingBag className="size-5 text-muted-foreground/40" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-sm">{product.name}</p>
