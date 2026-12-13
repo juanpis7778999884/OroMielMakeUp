@@ -15,5 +15,5 @@ export function OrderWhatsAppButton({orderNumber,customerName,phone,status,total
   const text = messages[status] || ("Hola "+customerName+", te compartimos una actualización de tu pedido "+orderNumber+": "+(labels[status]||status)+".")
   const digits = phone.replace(/\D/g,"")
   const normalized = digits.length === 10 ? "57" + digits : digits
-  return <a href={"https://wa.me/"+normalized+"?text="+encodeURIComponent(text)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 border border-[#159b50]/30 px-3 text-xs text-[#159b50] hover:bg-[#159b50]/5"><MessageCircle className="size-3.5"/> WhatsApp · {labels[status]||status}</a>
+  return <a onClick={() => { void fetch("/api/orders",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:undefined,status,phone,message:text})}).catch(()=>undefined) }} href={"https://wa.me/"+normalized+"?text="+encodeURIComponent(text)} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-2 border border-[#159b50]/30 px-3 text-xs text-[#159b50] hover:bg-[#159b50]/5"><MessageCircle className="size-3.5"/> WhatsApp · {labels[status]||status}</a>
 }
