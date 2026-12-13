@@ -11,7 +11,7 @@ export function ArchiveOrderControl({ orderId }: { orderId: string }) {
 
   async function archive() {
     if (busy) return
-    const confirmed = window.confirm("¿Archivar este pedido enviado? Seguirá guardado y podrás consultarlo en Pedidos archivados.")
+    const confirmed = window.confirm("¿Archivar este pedido? Seguirá guardado y podrás consultarlo en Pedidos archivados.")
     if (!confirmed) return
     setBusy(true)
     setError("")
