@@ -1,31 +1,9 @@
 import { Suspense } from "react"
 import type { Metadata, Viewport } from "next"
-import { Cormorant_Garamond, Montserrat, Great_Vibes } from "next/font/google"
 import "./globals.css"
 import { Analytics } from "@vercel/analytics/next"
 
 
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-cormorant",
-  display: "swap",
-})
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500", "600"],
-  variable: "--font-montserrat",
-  display: "swap",
-})
-
-const greatVibes = Great_Vibes({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-script",
-  display: "swap",
-})
 
 const SITE_URL = "https://oro-miel-make-up.vercel.app"
 
@@ -114,7 +92,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${cormorant.variable} ${montserrat.variable} ${greatVibes.variable} bg-background`}
+      className="bg-background"
     >
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />

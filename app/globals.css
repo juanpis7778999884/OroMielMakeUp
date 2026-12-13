@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Great+Vibes&family=Montserrat:wght@200;300;400;500;600&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
@@ -56,6 +57,9 @@
 }
 
 :root {
+  --font-cormorant: "Cormorant Garamond";
+  --font-montserrat: "Montserrat";
+  --font-script: "Great Vibes";
   color-scheme: light;
 
   /* Atelier de Belleza — warm porcelain / espresso ink / bronze-champagne */
