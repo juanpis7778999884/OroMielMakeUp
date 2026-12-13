@@ -85,7 +85,7 @@ export default async function AdminOrdersPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <OrderStatusControl orderId={order.id} status={order.status}/>
                     <OrderWhatsAppButton orderId={order.id} orderNumber={order.order_number} customerName={order.customer_name} phone={order.customer_phone} status={order.status} total={Number(order.total)} subtotal={Number(order.subtotal)} shippingCost={order.shipping_cost === null ? null : Number(order.shipping_cost)} items={(order.order_items ?? []).map((item: {product_name:string;quantity:number;line_total:number}) => ({name:item.product_name,quantity:item.quantity,lineTotal:Number(item.line_total)}))} city={order.city}/>
-                    {order.status === "enviado" && <ArchiveOrderControl orderId={order.id}/>}
+                    {["enviado","entregado"].includes(order.status) && <ArchiveOrderControl orderId={order.id}/>}
                   </div>
                 </div>
                 <div className="grid gap-5 p-4 sm:grid-cols-[1fr_1fr_auto] sm:p-6">
@@ -122,7 +122,7 @@ export default async function AdminOrdersPage() {
                   items={(order.order_items ?? []).map((item: {product_id:string|null;quantity:number}) => ({product_id:item.product_id,quantity:item.quantity}))}
                   products={(editableProducts ?? []).map(p => ({...p,price:Number(p.price)}))}
                   shippingCost={order.shipping_cost === null ? null : Number(order.shipping_cost)}
-                  locked={["entregado","cancelado"].includes(order.status)}
+                  locked={order.status === "cancelado"}
                 />
                 <OrderCommercialControls
                   orderId={order.id}
