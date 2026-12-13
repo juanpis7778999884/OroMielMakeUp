@@ -43,3 +43,42 @@ $$;
 
 revoke all on function public.admin_unarchive_order(uuid) from public;
 grant execute on function public.admin_unarchive_order(uuid) to authenticated;
+
+
+-- Mantiene la actualización del método y estado de pago compatible con los 3 estados visibles.
+create or replace function public.admin_update_order_payment(
+  p_order_id uuid,
+  p_payment_method text,
+  p_payment_status text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'No autorizado';
+  end if;
+  if p_payment_method not in ('efectivo','transferencia') then
+    raise exception 'Método de pago inválido';
+  end if;
+  if p_payment_status not in ('pendiente','cancelado','verificado') then
+    raise exception 'Estado de pago inválido';
+  end if;
+
+  update public.orders
+  set payment_method = p_payment_method,
+      payment_status = p_payment_status,
+      updated_at = now()
+  where id = p_order_id
+    and status <> 'cancelado';
+
+  if not found then
+    raise exception 'Pedido no encontrado o cancelado';
+  end if;
+end;
+$$;
+
+revoke all on function public.admin_update_order_payment(uuid, text, text) from public;
+grant execute on function public.admin_update_order_payment(uuid, text, text) to authenticated;
