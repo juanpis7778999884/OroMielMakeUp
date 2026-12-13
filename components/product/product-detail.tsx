@@ -138,13 +138,13 @@ function handleWhatsAppClick() {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col gap-3"
         >
-          <div className="relative aspect-square overflow-hidden bg-secondary/40 shadow-luxe">
+          <div className="relative aspect-[4/5] min-h-[420px] overflow-hidden bg-[#f4f0e9] shadow-luxe sm:min-h-[520px]">
             <Image
               src={activeImage}
               alt={product.name}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
+              className="object-contain p-3 sm:p-5"
               priority
             />
             <div className="pointer-events-none absolute inset-3 border border-background/20" />
@@ -200,7 +200,7 @@ function handleWhatsAppClick() {
                     alt={`${product.name} ${i + 1}`}
                     fill
                     sizes="80px"
-                    className="object-cover"
+                    className="object-contain bg-[#f4f0e9] p-1"
                   />
                 </button>
               ))}
