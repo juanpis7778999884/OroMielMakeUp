@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const description = typeof body?.description === "string" ? body.description.trim() : ""
   const amount = Number(body?.amount)
   const paymentMethod = body?.paymentMethod
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(businessDate) ||
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(businessDate) ||
       !["gasto","ingreso"].includes(movementType) ||
       !["efectivo","transferencia"].includes(paymentMethod) ||
       category.length < 2 || category.length > 80 ||
