@@ -10,9 +10,9 @@ export default async function ArchivedOrdersPage() {
   const supabase = await createClient()
   const { data: orders, error } = await supabase
     .from("orders")
-    .select("id, order_number, customer_name, customer_phone, subtotal, shipping_cost, total, archived_at, created_at, order_items(id, product_name, quantity, line_total)")
+    .select("id, order_number, customer_name, customer_phone, status, subtotal, shipping_cost, total, archived_at, created_at, order_items(id, product_name, quantity, line_total)")
     .not("archived_at", "is", null)
-    .eq("status", "enviado")
+    .in("status", ["enviado", "entregado"])
     .order("archived_at", { ascending: false })
     .limit(200)
 
@@ -22,7 +22,7 @@ export default async function ArchivedOrdersPage() {
         <Link href="/admin/pedidos" className="mb-3 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5"/> Pedidos activos</Link>
         <p className="text-[0.62rem] tracking-[0.2em] uppercase text-gold">Historial</p>
         <h1 className="font-serif text-3xl font-light sm:text-4xl">Pedidos archivados</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Aquí aparecen los pedidos enviados que archivaste. Se conservan en la base de datos y no se eliminan.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Aquí aparecen los pedidos enviados o entregados que archivaste. Se conservan en la base de datos y no se eliminan.</p>
       </div>
 
       {error ? (
@@ -31,7 +31,7 @@ export default async function ArchivedOrdersPage() {
         <div className="border border-border/60 px-6 py-16 text-center">
           <Archive className="mx-auto size-9 text-muted-foreground/40"/>
           <h2 className="mt-4 font-serif text-2xl font-light">Todavía no hay pedidos archivados</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Cuando archives un pedido enviado, aparecerá aquí.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Cuando archives un pedido enviado o entregado, aparecerá aquí.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -40,7 +40,7 @@ export default async function ArchivedOrdersPage() {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-serif text-xl">{order.order_number}</h2>
-                  <span className="border border-border/70 px-2 py-1 text-[0.62rem]">Enviado · Archivado</span>
+                  <span className="border border-border/70 px-2 py-1 text-[0.62rem]">{order.status === "entregado" ? "Entregado" : "Enviado"} · Archivado</span>
                 </div>
                 <p className="mt-2 text-sm">{order.customer_name} · {order.customer_phone}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Pedido: {new Date(order.created_at).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" })}</p>
