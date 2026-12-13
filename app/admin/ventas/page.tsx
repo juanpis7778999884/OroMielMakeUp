@@ -19,7 +19,7 @@ export default async function AdminSalesPage() {
   const online = orders ?? []
   const inPerson = physical ?? []
   const onlinePaid = online.filter(x=>x.payment_status==="verificado").reduce((a,x)=>a+Number(x.total||0),0)
-  const onlinePending = online.filter(x=>["pendiente","reportado"].includes(x.payment_status)).reduce((a,x)=>a+Number(x.total||0),0)
+  const onlinePending = online.filter(x=>["pendiente"].includes(x.payment_status)).reduce((a,x)=>a+Number(x.total||0),0)
   const physicalTotal = inPerson.reduce((a,x)=>a+Number(x.total||0),0)
   const transactions = [
     ...online.map(x=>({...x,channel:"Pedido web",number:x.order_number,customer:x.customer_name,method:x.payment_method||"Por definir",paid:x.payment_status==="verificado"})),
@@ -31,7 +31,7 @@ export default async function AdminSalesPage() {
       <Metric title="Ingresos físicos" value={physicalTotal} detail={inPerson.length+" ventas"} icon={<Store className="size-4"/>}/>
       <Metric title="Ingresos virtuales verificados" value={onlinePaid} detail={online.filter(x=>x.payment_status==="verificado").length+" pedidos pagados"} icon={<ShoppingBag className="size-4"/>}/>
       <Metric title="Ingresos confirmados" value={physicalTotal+onlinePaid} detail="Físico + virtual verificado" icon={<Wallet className="size-4"/>}/>
-      <Metric title="Pendiente por cobrar" value={onlinePending} detail={online.filter(x=>["pendiente","reportado"].includes(x.payment_status)).length+" pedidos" } icon={<Wallet className="size-4"/>}/>
+      <Metric title="Pendiente por cobrar" value={onlinePending} detail={online.filter(x=>["pendiente"].includes(x.payment_status)).length+" pedidos" } icon={<Wallet className="size-4"/>}/>
     </div>
     <section className="overflow-hidden border border-border/50 bg-background">
       <div className="border-b border-border/50 px-4 py-4"><h2 className="font-serif text-xl">Movimientos recientes</h2><p className="mt-1 text-xs text-muted-foreground">{transactions.length} operaciones consultadas</p></div>
