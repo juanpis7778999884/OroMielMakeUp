@@ -19,7 +19,6 @@ export function OrderCommercialControls({
 }: Props) {
   const router = useRouter()
   const [shipping, setShipping] = useState(shippingCost === null ? "" : String(shippingCost))
-  const [method, setMethod] = useState(paymentMethod ?? "efectivo")
   const [payStatus, setPayStatus] = useState(paymentStatus || "pendiente")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
@@ -33,7 +32,7 @@ export function OrderCommercialControls({
     try {
       const payload = action === "shipping"
         ? { orderId, action, shippingCost: Number(shipping) }
-        : { orderId, action, paymentMethod: method, paymentStatus: payStatus }
+        : { orderId, action, paymentMethod: "transferencia", paymentStatus: payStatus }
       const response = await fetch("/api/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -81,10 +80,9 @@ export function OrderCommercialControls({
       <section className="space-y-2">
         <h3 className="text-[0.62rem] uppercase tracking-[0.16em] text-muted-foreground">Pago</h3>
         <div className="grid grid-cols-2 gap-2">
-          <select value={method} onChange={(e) => setMethod(e.target.value)} disabled={locked || busy} className="min-h-10 min-w-0 border border-border bg-background px-2 text-xs">
-            <option value="efectivo">Efectivo</option>
-            <option value="transferencia">Transferencia</option>
-          </select>
+          <div className="flex min-h-10 items-center border border-border bg-secondary/30 px-3 text-xs">
+            Transferencia{paymentMethod === "efectivo" ? " · registro anterior" : ""}
+          </div>
           <select value={payStatus} onChange={(e) => setPayStatus(e.target.value)} disabled={locked || busy} className="min-h-10 min-w-0 border border-border bg-background px-2 text-xs">
             <option value="pendiente">Pendiente</option>
             <option value="cancelado">Cancelado</option>
