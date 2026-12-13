@@ -38,7 +38,7 @@ type CashMovement = { id:string; movement_type:string; category:string; descript
 
 function money(value: number) { return formatPrice(Number(value || 0)) }
 
-export function CashClosingPanel({ date, totals, closures, alreadyClosed, cashMovements }: {
+export function CashClosingPanel({ date, totals, closures, alreadyClosed, cashMovements, openingBaseDefault }: {
   date: string
   totals: Totals
   closures: Closure[]
@@ -47,7 +47,7 @@ export function CashClosingPanel({ date, totals, closures, alreadyClosed, cashMo
 }) {
   const router = useRouter()
   const [name, setName] = useState("")
-  const [base, setBase] = useState("")
+  const [base, setBase] = useState(openingBaseDefault > 0 ? String(openingBaseDefault) : "")
   const [counted, setCounted] = useState("")
   const [notes, setNotes] = useState("")
   const [busy, setBusy] = useState(false)
