@@ -21,7 +21,7 @@ const links = [
 function AnnouncementBar() {
   return (
     <div className="bg-espresso text-espresso-foreground">
-      <p className="mx-auto flex max-w-[1600px] items-center justify-center gap-3 px-4 py-2.5 text-center text-[0.62rem] font-light uppercase tracking-[0.28em] text-espresso-foreground/80">
+      <p className="mx-auto flex max-w-[1600px] items-center justify-center gap-3 px-4 py-2.5 text-center text-[0.62rem] font-light uppercase tracking-[0.12em] text-espresso-foreground/80 sm:tracking-[0.28em]">
         <span>Entregas locales en El Carmen de Chucurí</span>
         <span aria-hidden className="hidden text-gold/70 sm:inline">
           &#10022;
@@ -97,7 +97,7 @@ export function SiteNavbar() {
             <Button
               variant="ghost"
               size="icon"
-              className="hidden text-muted-foreground hover:bg-transparent hover:text-foreground sm:inline-flex"
+              className="hidden size-11 text-muted-foreground hover:bg-transparent hover:text-foreground sm:inline-flex"
               render={<Link href="/catalogo" aria-label="Buscar productos" />}
             >
               <Search className="size-[18px]" strokeWidth={1.25} />
@@ -113,7 +113,7 @@ export function SiteNavbar() {
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger
                 render={
-                  <Button variant="ghost" size="icon" className="text-foreground lg:hidden" aria-label="Abrir menú" />
+                  <Button variant="ghost" size="icon" className="size-11 text-foreground lg:hidden" aria-label="Abrir menú" />
                 }
               >
                 <Menu className="size-5" strokeWidth={1.5} />

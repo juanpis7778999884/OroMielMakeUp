@@ -43,6 +43,9 @@
 
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
+  --color-gold-ink: var(--gold-ink);
+  --color-honey: var(--honey);
+  --color-porcelain: var(--porcelain);
   --color-champagne: var(--champagne);
   --color-espresso: var(--espresso);
   --color-espresso-foreground: var(--espresso-foreground);
@@ -87,6 +90,11 @@
   --gold-foreground: oklch(0.987 0.004 84);
   --champagne: oklch(0.83 0.066 80);
 
+  /* Apoyo: dorado oscuro para texto pequeño (contraste AA), miel y fondo cálido */
+  --gold-ink: oklch(0.5 0.092 66);
+  --honey: oklch(0.73 0.125 74);
+  --porcelain: oklch(0.966 0.014 82);
+
   /* Deep espresso for dramatic dark sections */
   --espresso: oklch(0.215 0.024 52);
   --espresso-foreground: oklch(0.96 0.012 82);
@@ -113,9 +121,15 @@
   }
   html {
     scroll-behavior: smooth;
+    /* red de seguridad contra el scroll horizontal; clip no rompe position: sticky */
+    overflow-x: clip;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
     font-feature-settings: "liga" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -271,4 +285,118 @@
   .animate-slow-drift {
     animation: none !important;
   }
+}
+
+/* ============================================================
+   Oro Miel — motivos de marca: goteo, panal, trazos y entrada
+   ============================================================ */
+
+/* Borde de miel. Va justo debajo de una sección y toma su color con text-* */
+@utility honey-drip {
+  height: 40px;
+  margin-bottom: -40px;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='40'%3E%3Cpath d='M0 0H360V6C344 6 340 9 336 14C332 19 322 18 318 12C314 7 300 7 288 8C276 9 274 14 273 24C272 34 260 34 259 24C258 13 254 8 240 7C222 6 214 9 208 13C202 17 194 16 188 11C182 6 170 7 160 8C148 9 146 16 145 28C144 41 128 41 127 28C126 15 122 9 108 7C94 5 84 8 78 14C73 19 63 18 59 12C55 7 46 6 36 7C24 8 22 11 21 17C20 24 11 24 10 17C9 9 6 6 0 6Z'/%3E%3C/svg%3E") repeat-x top / 360px 40px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='40'%3E%3Cpath d='M0 0H360V6C344 6 340 9 336 14C332 19 322 18 318 12C314 7 300 7 288 8C276 9 274 14 273 24C272 34 260 34 259 24C258 13 254 8 240 7C222 6 214 9 208 13C202 17 194 16 188 11C182 6 170 7 160 8C148 9 146 16 145 28C144 41 128 41 127 28C126 15 122 9 108 7C94 5 84 8 78 14C73 19 63 18 59 12C55 7 46 6 36 7C24 8 22 11 21 17C20 24 11 24 10 17C9 9 6 6 0 6Z'/%3E%3C/svg%3E") repeat-x top / 360px 40px;
+}
+
+/* Panal muy tenue como textura de fondo */
+@utility honeycomb {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath d='M28 0V16M28 16L56 32V65L28 81L0 65V32ZM28 81V97' fill='none' stroke='%23b8873a' stroke-opacity='.13'/%3E%3C/svg%3E");
+  background-size: 56px 97px;
+}
+
+/* Difumina los bordes del panal para que no se vea como un tapiz */
+@utility fade-radial {
+  -webkit-mask-image: radial-gradient(closest-side, black, transparent);
+  mask-image: radial-gradient(closest-side, black, transparent);
+}
+
+@utility arch {
+  border-radius: 999px 999px 4px 4px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Entrada del hero en CSS: se ve aunque el JavaScript tarde en cargar */
+@keyframes word-rise {
+  from { transform: translate3d(0, 110%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes line-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes arch-in {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* aire para descendentes y la inclinación de la cursiva */
+  padding: 0 0.1em 0.14em;
+  margin: 0 -0.1em -0.14em;
+}
+.word-mask > span {
+  display: inline-block;
+  animation: word-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.draw-line {
+  transform-origin: left;
+  animation: line-draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.arch-in {
+  animation: arch-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+.text-outline-gold {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--gold-ink);
+}
+
+/* En catálogos largos el navegador omite pintar lo que no se ve */
+.cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
+.cv-card :focus-visible {
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-mask > span,
+  .draw-line,
+  .arch-in,
+  .marquee-track,
+  .animate-fade-up,
+  .animate-shimmer-premium {
+    animation: none !important;
+  }
+}
+
+/* Las barras fijas no deben tapar el final del pie de página */
+@media (max-width: 639px) {
+  body:has([data-cartbar]) footer { padding-bottom: 5rem; }
+}
+@media (max-width: 1023px) {
+  body:has([data-filterpill]) footer { padding-bottom: 5rem; }
+  body:has([data-filterpill]):has([data-cartbar]) footer { padding-bottom: 9rem; }
+  body:has([data-buybar]) footer { padding-bottom: 5.5rem; }
 }
