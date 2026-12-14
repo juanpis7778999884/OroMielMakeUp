@@ -1,11 +1,10 @@
-"use client"
-
 import Link from "next/link"
 import Image from "next/image"
-import { motion } from "framer-motion"
-import { ArrowUpRight, Sparkles } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { ArrowRight } from "lucide-react"
+import { GoldGlow } from "@/components/deco/gold-glow"
 import type { Product } from "@/lib/types"
+
+type HomeImage = { id: string; title: string; image_url: string }
 
 export function HeroSection({
   title,
@@ -16,72 +15,97 @@ export function HeroSection({
   title?: string | null
   subtitle?: string | null
   products?: Product[]
-  homepageImages?: { id: string; title: string; image_url: string }[]
+  homepageImages?: HomeImage[]
 }) {
-  const showcase = products.filter((product) => product.product_images?.[0]?.url).slice(0, 4)
-  const fallbackImages = ["/images/hero-makeup.png", "/images/cat-skincare.png", "/images/cat-maquillaje.png", "/assorted-cosmetics.png"]
-  const actualImages = showcase.map((product) => ({ src: product.product_images![0].url, alt: product.name, name: product.name }))
-  const fallbackTiles = fallbackImages.slice(actualImages.length).map((src, index) => ({
-    src,
-    alt: "Productos de belleza Oromiel",
-    name: ["Maquillaje", "Skincare", "Belleza", "Colección"][actualImages.length + index],
-  }))
-  const managedTiles = homepageImages.filter((item) => item.image_url).slice(0, 4).map((item) => ({ src: item.image_url, alt: item.title || "Fotografía de Oromiel", name: item.title || "Oromiel" }))
-  const images = [...managedTiles, ...actualImages, ...fallbackTiles].slice(0, 4)
+  // La primera foto que sube el admin manda en la portada; las demás van a la galería.
+  const business = homepageImages.find((item) => item.image_url)
+  const withPhoto = products.filter((product) => product.product_images?.[0]?.url)
+  const main = business
+    ? { src: business.image_url, alt: business.title || "Fotografía de Oromiel Makeup", href: null, cover: true }
+    : withPhoto[0]
+      ? { src: withPhoto[0].product_images![0].url, alt: withPhoto[0].name, href: `/producto/${withPhoto[0].slug}`, cover: false }
+      : null
+  const side = business ? withPhoto[0] : withPhoto[1]
+  const words = (title?.trim() || "Belleza que te hace brillar").split(/\s+/)
+
+  const mainPicture = main && (
+    <Image
+      src={main.src}
+      alt={main.alt}
+      fill
+      priority
+      sizes="(max-width: 1024px) 86vw, 40vw"
+      className={main.cover ? "object-cover" : "object-contain p-3 pt-10"}
+    />
+  )
 
   return (
-    <section className="grain relative overflow-hidden bg-background">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_82%_28%,oklch(0.63_0.112_72/0.1),transparent)]" />
-      <div className="relative z-10 mx-auto grid max-w-[1600px] items-center gap-12 px-5 pb-16 pt-14 sm:px-8 md:grid-cols-[0.9fr_1.1fr] md:gap-14 md:py-24 lg:px-14">
-        <div className="flex flex-col items-start gap-7">
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="flex items-center gap-3">
-            <span className="h-px w-10 bg-gold" />
-            <span className="text-[0.64rem] font-light tracking-[0.3em] uppercase text-muted-foreground">Atelier de Belleza · MMXXVI</span>
-          </motion.div>
-          <div>
-            <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75 }} className="max-w-2xl text-balance font-serif text-[3.1rem] font-light leading-[0.98] tracking-[-0.02em] text-foreground sm:text-[4.25rem] lg:text-[5.25rem]">
-              {title || "Belleza que te hace brillar"}
-            </motion.h1>
-            <p className="mt-3 font-script text-4xl text-gold sm:text-5xl">belleza auténtica</p>
-          </div>
-          <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.6 }} className="max-w-md text-pretty text-[0.98rem] font-light leading-[1.9] text-muted-foreground">
+    <section id="inicio" className="relative isolate overflow-hidden bg-background">
+      <div aria-hidden="true" className="honeycomb fade-radial pointer-events-none absolute -right-1/4 -top-1/4 -z-10 h-[90%] w-[90%]" />
+      <GoldGlow />
+
+      <div className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pb-20 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:px-14 lg:pb-28 lg:pt-20">
+        <div className="min-w-0">
+          <p className="arch-in font-script text-[2.1rem] leading-tight text-gold-ink sm:text-5xl">
+            desde El Carmen de Chucurí
+          </p>
+          <h1 className="mt-3 break-words font-serif text-[clamp(3.4rem,15.5vw,6.5rem)] font-light leading-[0.93] tracking-[-0.03em] text-foreground lg:text-[clamp(4.5rem,7.6vw,8.5rem)]">
+            {words.map((word, index) => (
+              <span key={`${word}-${index}`}>
+                <span className="word-mask">
+                  <span
+                    style={{ animationDelay: `${0.1 + index * 0.09}s` }}
+                    className={index === words.length - 1 ? "italic text-gold" : undefined}
+                  >
+                    {word}
+                  </span>
+                </span>{" "}
+              </span>
+            ))}
+          </h1>
+          <span aria-hidden="true" className="draw-line mt-7 block h-px w-full max-w-xl bg-gradient-to-r from-gold via-honey to-transparent" style={{ animationDelay: "0.5s" }} />
+          <p className="arch-in mt-6 max-w-md text-pretty text-base font-light leading-[1.85] text-muted-foreground" style={{ animationDelay: "0.45s" }}>
             {subtitle || "Tu nuevo lugar favorito para realzar tu belleza y cuidar tu piel."}
-          </motion.p>
-          <div className="flex w-full flex-col gap-3 pt-1 sm:w-auto sm:flex-row">
-            <Button render={<Link href="/catalogo" />} className="group flex items-center gap-2.5 rounded-none bg-foreground px-9 py-3 text-[0.7rem] font-light tracking-[0.22em] uppercase text-background transition-colors duration-500 hover:bg-espresso">
-              Descubrir la colección <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" strokeWidth={1.5} />
-            </Button>
-            <Button render={<Link href="/promociones" />} variant="ghost" className="rounded-none border border-border px-9 py-3 text-[0.7rem] font-light tracking-[0.22em] uppercase text-foreground transition-colors duration-500 hover:border-foreground hover:bg-transparent">
+          </p>
+          <div className="arch-in mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "0.6s" }}>
+            <Link href="/catalogo" className="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-espresso px-8 text-[0.85rem] font-medium text-espresso-foreground transition-colors duration-300 hover:bg-gold hover:text-espresso">
+              Ver el catálogo
+              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={1.5} />
+            </Link>
+            <Link href="/promociones" className="inline-flex min-h-13 items-center justify-center rounded-full border border-gold/60 px-8 text-[0.85rem] font-medium text-foreground transition-colors duration-300 hover:bg-gold/10">
               Ver promociones
-            </Button>
-          </div>
-          <div className="mt-2 flex items-center gap-3 text-xs font-light tracking-wide text-muted-foreground">
-            <Sparkles className="size-4 text-gold" /> Selección de belleza con atención cercana por WhatsApp
+            </Link>
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-2xl">
-          <div className="absolute -left-5 -top-8 z-0 font-serif text-[7rem] font-light leading-none text-outline sm:-left-8 sm:text-[9rem]" aria-hidden="true">01</div>
-          <div className="relative z-10 grid aspect-[1.12/1] grid-cols-2 grid-rows-2 gap-2 sm:gap-3">
-            {images.map((item, index) => (
-              <motion.div
-                key={`${item.src}-${index}`}
-                initial={{ opacity: 0, y: 18, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.65, delay: 0.12 + index * 0.1 }}
-                className={`group relative overflow-hidden border border-border/40 bg-[#f3eee6] p-2 shadow-luxe sm:p-3 ${index === 0 ? "row-span-2" : ""}`}
-              >
-                <div className="relative size-full overflow-hidden bg-secondary/40">
-                  <Image src={item.src} alt={item.alt} fill priority={index === 0} sizes="(max-width: 768px) 48vw, 30vw" className="object-contain p-2 transition-transform duration-700 group-hover:scale-[1.04]" />
+        <div className="relative mx-auto w-full max-w-[30rem] pb-10 lg:max-w-none">
+          <div aria-hidden="true" className="arch pointer-events-none absolute inset-x-[7%] bottom-16 top-[-14px] border border-gold/50" />
+          <div className="arch-in relative ml-auto aspect-[4/5] w-[88%]" style={{ animationDelay: "0.25s" }}>
+            <div className="arch relative size-full overflow-hidden bg-porcelain shadow-luxe-lg">
+              {!main ? (
+                <div className="honeycomb flex size-full flex-col items-center justify-center gap-3 px-8 text-center">
+                  <span className="font-script text-4xl text-gold-ink">muy pronto</span>
+                  <span className="max-w-[14rem] text-sm font-light text-muted-foreground">Aquí irá una foto de nuestro negocio.</span>
                 </div>
-                <span className="absolute bottom-3 left-3 bg-background/90 px-2.5 py-1 text-[0.55rem] tracking-[0.16em] uppercase text-foreground backdrop-blur">{item.name}</span>
-              </motion.div>
-            ))}
+              ) : main.href ? (
+                <Link href={main.href} className="absolute inset-0">{mainPicture}</Link>
+              ) : (
+                mainPicture
+              )}
+            </div>
           </div>
-          <div className="absolute -bottom-5 left-4 z-20 flex items-center gap-3 border border-border/60 bg-background/95 px-5 py-3 shadow-luxe backdrop-blur">
-            <span className="font-serif text-3xl font-light leading-none text-gold">✦</span>
-            <span className="text-[0.58rem] font-light leading-tight tracking-[0.16em] uppercase text-muted-foreground">Belleza<br />con amor local</span>
-          </div>
+          {side && (
+            <Link
+              href={`/producto/${side.slug}`}
+              className="arch-in absolute bottom-0 left-0 block w-[38%] rounded-t-full border-[6px] border-background bg-porcelain shadow-luxe"
+              style={{ animationDelay: "0.55s" }}
+            >
+              <span className="relative block aspect-[3/4] overflow-hidden rounded-t-full">
+                <Image src={side.product_images![0].url} alt={side.name} fill sizes="(max-width: 1024px) 34vw, 16vw" className="object-contain p-3 pt-8" />
+              </span>
+              <span className="block truncate px-3 pb-2 text-center font-serif text-base italic">{side.name}</span>
+            </Link>
+          )}
         </div>
       </div>
     </section>
