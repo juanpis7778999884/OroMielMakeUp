@@ -97,6 +97,7 @@ export default async function ProductPage({ params }: Props) {
       <BreadcrumbJsonLd items={breadcrumbItems} />
       <SiteShell settings={settings}>
         <ProductDetail
+          key={product.id}
           product={product}
           related={related}
           whatsapp={settings?.whatsapp}

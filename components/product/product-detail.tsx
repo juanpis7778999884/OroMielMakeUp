@@ -1,37 +1,39 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { motion } from "framer-motion"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ProductCard } from "@/components/product-card"
 import { useCart } from "@/components/cart/cart-provider"
+import { OPEN_CART_EVENT } from "@/components/cart/cart-dock"
+import { ProductRail } from "@/components/home/product-rail"
 import { formatPrice, discountPercent } from "@/lib/format"
 import { buildProductWhatsAppUrl } from "@/lib/whatsapp"
 import type { Product } from "@/lib/types"
-import {
-  ChevronLeft,
-  ChevronRight,
-  MessageCircle,
-  Package,
-  Tag,
-  Star,
-  Share2,
-  ShoppingBag,
-} from "lucide-react"
+import { ChevronLeft, ChevronRight, Check, Plus, Share2, ShoppingBasket } from "lucide-react"
+import { FaWhatsapp } from "react-icons/fa"
 import { cn } from "@/lib/utils"
 
 const PLACEHOLDER = "/assorted-cosmetics.png"
+
+function Accordion({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details open={open} className="group border-b border-border">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-serif text-xl [&::-webkit-details-marker]:hidden">
+        {title}
+        <Plus aria-hidden="true" className="size-4 shrink-0 text-gold-ink transition-transform group-open:rotate-45" />
+      </summary>
+      <div className="whitespace-pre-line break-words pb-5 text-sm font-light leading-[1.85] text-muted-foreground">{children}</div>
+    </details>
+  )
+}
 
 function statusInfo(product: Product) {
   if (product.status === "agotado" || product.stock <= 0)
     return { label: "Agotado", className: "bg-muted text-muted-foreground" }
   if (product.status === "oferta" || (product.compare_at_price && product.compare_at_price > product.price))
-    return { label: "Oferta", className: "bg-foreground text-background" }
+    return { label: "Oferta", className: "bg-espresso text-espresso-foreground" }
   if (product.status === "nuevo")
-    return { label: "Nuevo", className: "bg-background text-foreground border border-border/60" }
+    return { label: "Nuevo", className: "bg-background text-foreground border border-gold/50" }
   return { label: "Disponible", className: "bg-foreground/10 text-foreground" }
 }
 
@@ -42,7 +44,7 @@ type Props = {
 }
 
 export function ProductDetail({ product, related, whatsapp }: Props) {
-  const { addItem } = useCart()
+  const { addItem, itemCount } = useCart()
   const images = useMemo(
     () =>
       (product.product_images ?? [])
@@ -51,20 +53,18 @@ export function ProductDetail({ product, related, whatsapp }: Props) {
     [product.product_images],
   )
 
-  const allImages = useMemo(() => {
-    if (images.length > 0) return images
-    return []
-  }, [images])
-
   const [activeIdx, setActiveIdx] = useState(0)
-  const activeImage = allImages[activeIdx]?.url ?? PLACEHOLDER
+  const [added, setAdded] = useState(false)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(null)
+  const slides = images.length > 0 ? images : [{ id: "placeholder", url: PLACEHOLDER }]
 
   const discount = discountPercent(product.price, product.compare_at_price)
   const status = statusInfo(product)
   const soldOut = product.status === "agotado" || product.stock <= 0
 
   const waUrl = buildProductWhatsAppUrl(whatsapp, product.name, product.price)
-function handleWhatsAppClick() {
+  function handleWhatsAppClick() {
   const blob = new Blob(
     [
       JSON.stringify({
@@ -83,13 +83,27 @@ function handleWhatsAppClick() {
     navigator.sendBeacon("/api/track", JSON.stringify({ productId: product.id, type: "view" }))
   }, [product.id])
 
-  const prev = useCallback(() => {
-    setActiveIdx((i) => (i === 0 ? allImages.length - 1 : i - 1))
-  }, [allImages.length])
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
 
-  const next = useCallback(() => {
-    setActiveIdx((i) => (i === allImages.length - 1 ? 0 : i + 1))
-  }, [allImages.length])
+  function goTo(index: number) {
+    const track = trackRef.current
+    if (!track) return
+    const target = (index + slides.length) % slides.length
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    track.scrollTo({ left: target * track.clientWidth, behavior: reduce ? "auto" : "smooth" })
+  }
+
+  function handleScroll() {
+    const track = trackRef.current
+    if (track?.clientWidth) setActiveIdx(Math.round(track.scrollLeft / track.clientWidth))
+  }
+
+  function handleAdd() {
+    addItem(product)
+    setAdded(true)
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => setAdded(false), 1400)
+  }
 
   function handleShare() {
     if (navigator.share) {
@@ -97,291 +111,164 @@ function handleWhatsAppClick() {
         title: product.name,
         text: product.description?.slice(0, 120) ?? product.name,
         url: window.location.href,
-      })
+      }).catch(() => {})
     } else {
       navigator.clipboard?.writeText(window.location.href)
     }
   }
 
+  const comparePrice = product.compare_at_price && product.compare_at_price > product.price ? product.compare_at_price : null
+  const addClass = cn(
+    "inline-flex min-h-13 items-center justify-center gap-2 rounded-full text-sm font-medium transition-[color,background-color,transform] active:scale-[0.98] disabled:bg-muted disabled:text-muted-foreground",
+    added ? "bg-gold text-espresso" : "bg-espresso text-espresso-foreground hover:bg-gold hover:text-espresso",
+  )
+  const addLabel = soldOut ? "Agotado" : added ? "Agregado" : "Agregar al pedido"
+
   return (
-    <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 sm:py-12 lg:px-14">
-      {/* Breadcrumb */}
-      <nav className="mb-10 flex items-center gap-1.5 text-[0.7rem] font-light tracking-[0.12em] uppercase text-muted-foreground/60">
-        <Link href="/" className="transition-colors duration-300 hover:text-foreground">
-          Inicio
-        </Link>
-        <span className="text-muted-foreground/30">/</span>
-        <Link href="/catalogo" className="transition-colors duration-300 hover:text-foreground">
-          Catálogo
-        </Link>
+    <div className="mx-auto max-w-[1400px] px-5 pb-12 pt-3 sm:px-8 sm:pt-6 lg:px-14">
+      <nav aria-label="Ruta" className="mb-3 flex min-w-0 items-center gap-2 text-sm font-light text-muted-foreground sm:mb-6">
+        <Link href="/catalogo" className="inline-flex min-h-11 shrink-0 items-center hover:text-foreground">Catálogo</Link>
         {product.category && (
           <>
-            <span className="text-muted-foreground/30">/</span>
-            <Link
-              href={`/catalogo?categoria=${product.category.slug}`}
-              className="transition-colors duration-300 hover:text-foreground"
-            >
-              {product.category.name}
+            <span aria-hidden="true">/</span>
+            <Link href={`/catalogo?categoria=${product.category.slug}`} className="inline-flex min-h-11 max-w-[40%] items-center hover:text-foreground">
+              <span className="truncate">{product.category.name}</span>
             </Link>
           </>
         )}
-        <span className="text-muted-foreground/30">/</span>
-        <span className="truncate text-foreground/80">{product.name}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="min-w-0 truncate text-foreground">{product.name}</span>
       </nav>
 
-      {/* Main grid */}
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr]">
-        {/* Gallery */}
-        <motion.div
-          initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-3"
-        >
-          <div className="relative aspect-[4/5] min-h-[420px] overflow-hidden bg-[#f4f0e9] shadow-luxe sm:min-h-[520px]">
-            <Image
-              src={activeImage}
-              alt={product.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain p-3 sm:p-5"
-              priority
-            />
-            <div className="pointer-events-none absolute inset-3 border border-background/20" />
-
-            <div className="absolute left-4 top-4 z-10 flex flex-col gap-1.5">
-              <Badge className={`rounded-none px-2.5 py-1 text-[0.58rem] uppercase tracking-[0.16em] ${status.className}`}>{status.label}</Badge>
-              {discount > 0 && !soldOut && (
-                <Badge className="rounded-none bg-gold px-2.5 py-1 text-[0.58rem] uppercase tracking-[0.16em] text-gold-foreground">{`-${discount}% OFF`}</Badge>
-              )}
+      <div className="grid grid-cols-1 gap-7 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-14">
+        {/* Galería: se desliza con el dedo */}
+        <div className="-mx-5 min-w-0 sm:mx-auto sm:w-full sm:max-w-xl lg:max-w-none">
+          <div className="relative">
+            <div
+              ref={trackRef}
+              onScroll={handleScroll}
+              tabIndex={slides.length > 1 ? 0 : undefined}
+              aria-label={`Fotos de ${product.name}`}
+              role="group"
+              className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto bg-porcelain sm:rounded-[4px]"
+            >
+              {slides.map((slide, i) => (
+                <div key={slide.id} className="relative aspect-square w-full shrink-0 snap-center sm:aspect-[4/5]">
+                  <Image
+                    src={slide.url}
+                    alt={slides.length > 1 ? `${product.name}, foto ${i + 1}` : product.name}
+                    fill
+                    priority={i === 0}
+                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 576px, (max-width: 1400px) 50vw, 640px"
+                    className="object-contain p-5"
+                  />
+                </div>
+              ))}
             </div>
-
-            {allImages.length > 1 && (
+            <div className="pointer-events-none absolute left-4 top-4 flex flex-col items-start gap-1.5 text-xs font-medium">
+              <span className={cn("rounded-full px-3 py-1", status.className)}>{status.label}</span>
+              {discount > 0 && !soldOut && <span className="rounded-full bg-gold px-3 py-1 text-espresso">-{discount}%</span>}
+            </div>
+            {slides.length > 1 && (
               <>
-                <button
-                  onClick={prev}
-                  aria-label="Imagen anterior"
-                  className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-background/30 bg-background/60 p-2 text-foreground backdrop-blur-md transition-all duration-300 hover:bg-background/80"
-                >
-                  <ChevronLeft className="size-4" strokeWidth={1.5} />
+                <button type="button" onClick={() => goTo(activeIdx - 1)} aria-label="Foto anterior" className="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 sm:flex">
+                  <ChevronLeft className="size-5" strokeWidth={1.5} />
                 </button>
-                <button
-                  onClick={next}
-                  aria-label="Siguiente imagen"
-                  className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-background/30 bg-background/60 p-2 text-foreground backdrop-blur-md transition-all duration-300 hover:bg-background/80"
-                >
-                  <ChevronRight className="size-4" strokeWidth={1.5} />
+                <button type="button" onClick={() => goTo(activeIdx + 1)} aria-label="Foto siguiente" className="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-background/90 sm:flex">
+                  <ChevronRight className="size-5" strokeWidth={1.5} />
                 </button>
+                <span aria-live="polite" className="absolute bottom-3 right-3 rounded-full bg-background/90 px-3 py-1 text-xs tabular-nums">
+                  {activeIdx + 1} / {slides.length}
+                </span>
               </>
             )}
-
-            {allImages.length > 1 && (
-              <span className="absolute bottom-3 right-3 z-10 rounded-full border border-background/20 bg-background/60 px-3 py-1 text-[0.68rem] font-light tracking-wider text-foreground backdrop-blur-md">
-                {activeIdx + 1} / {allImages.length}
-              </span>
-            )}
           </div>
-
-          {allImages.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {allImages.map((img, i) => (
+          {slides.length > 1 && (
+            <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-5 py-1 sm:px-1">
+              {slides.map((slide, i) => (
                 <button
-                  key={img.id}
-                  onClick={() => setActiveIdx(i)}
-                  className={cn(
-                    "relative size-16 flex-shrink-0 overflow-hidden transition-all duration-300 sm:size-20",
-                    i === activeIdx
-                      ? "ring-2 ring-foreground/40 opacity-100"
-                      : "ring-1 ring-border/50 opacity-50 hover:opacity-80",
-                  )}
+                  key={slide.id}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Ver foto ${i + 1}`}
+                  aria-current={i === activeIdx}
+                  className={cn("relative size-16 shrink-0 overflow-hidden rounded-[4px] bg-porcelain ring-1", i === activeIdx ? "ring-2 ring-gold" : "ring-border")}
                 >
-                  <Image
-                    src={img.url}
-                    alt={`${product.name} ${i + 1}`}
-                    fill
-                    sizes="80px"
-                    className="object-contain bg-[#f4f0e9] p-1"
-                  />
+                  <Image src={slide.url} alt="" fill sizes="64px" className="object-contain p-1" />
                 </button>
               ))}
             </div>
           )}
-        </motion.div>
+        </div>
 
-        {/* Info panel */}
-        <motion.div
-          initial={{ opacity: 0, x: 16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col gap-5"
-        >
-          {product.category && (
-            <Link
-              href={`/catalogo?categoria=${product.category.slug}`}
-              className="inline-flex w-fit items-center gap-1.5 rounded-none border border-border/60 bg-background px-3 py-1.5 text-[0.62rem] font-light tracking-[0.18em] uppercase text-muted-foreground transition-colors duration-500 hover:border-foreground hover:text-foreground"
-            >
-              <Tag className="size-3" strokeWidth={1.5} />
-              {product.category.name}
-            </Link>
-          )}
-
-          <h1 className="font-serif text-[2.25rem] font-light leading-[1.08] tracking-[-0.01em] text-foreground md:text-[3rem]">
-            {product.name}
-          </h1>
-
-          <div className="flex items-baseline gap-3">
-            <span className="text-[1.75rem] font-light tracking-tight text-foreground tabular-nums">
-              {formatPrice(product.price)}
-            </span>
-            {product.compare_at_price && product.compare_at_price > product.price && (
-              <span className="text-[1rem] font-light text-muted-foreground/50 line-through tabular-nums">
-                {formatPrice(product.compare_at_price)}
-              </span>
-            )}
-            {discount > 0 && !soldOut && (
-              <span className="rounded-none border border-gold/40 bg-gold/10 px-2.5 py-0.5 text-[0.68rem] font-light tracking-[0.12em] text-foreground">
-                -{discount}%
-              </span>
-            )}
+        {/* Información */}
+        <div className="min-w-0">
+          {product.brand && <p className="font-serif text-lg italic text-gold-ink">{product.brand}</p>}
+          <h1 className="text-balance break-words font-serif text-4xl font-light leading-[1.05] tracking-[-0.015em] sm:text-5xl">{product.name}</h1>
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-3">
+            <span className="text-3xl font-light tabular-nums">{formatPrice(product.price)}</span>
+            {comparePrice && <span className="text-base text-muted-foreground line-through tabular-nums">{formatPrice(comparePrice)}</span>}
           </div>
+          <p className={cn("mt-2 text-sm", soldOut ? "font-medium text-destructive" : "text-muted-foreground")}>
+            {soldOut ? "Agotado por ahora" : `${product.stock} ${product.stock === 1 ? "unidad disponible" : "unidades disponibles"}`}
+            {product.is_bestseller && " · Uno de los más vendidos"}
+          </p>
 
-          <div className="flex items-center gap-2 text-[0.8rem] font-light text-muted-foreground">
-            <Package className="size-3.5" strokeWidth={1.5} />
-            {soldOut ? (
-              <span className="text-destructive font-medium">Agotado</span>
-            ) : (
-              <span>
-                {product.stock} {product.stock === 1 ? "unidad disponible" : "unidades disponibles"}
-              </span>
-            )}
-          </div>
-
-          {/* Description */}
-          {product.description && (
-            <div className="border-t border-border/30 pt-5">
-              <h3 className="mb-2.5 text-[0.7rem] font-medium tracking-[0.2em] uppercase text-foreground">
-                Descripción
-              </h3>
-              <p className="whitespace-pre-line text-[0.85rem] font-light leading-[1.85] text-muted-foreground">
-                {product.description}
-              </p>
+          <div className="mt-6 flex flex-col gap-3">
+            <button type="button" onClick={handleAdd} disabled={soldOut} className={cn(addClass, "hidden lg:inline-flex")}>
+              {added && <Check className="size-4" />}
+              {addLabel}
+            </button>
+            <div className="flex gap-3">
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" onClick={handleWhatsAppClick} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-gold/60 px-5 text-sm font-medium transition-colors hover:bg-gold/10">
+                <FaWhatsapp className="size-5 text-[#128c4a]" aria-hidden="true" /> Consultar por WhatsApp
+              </a>
+              <button type="button" onClick={handleShare} aria-label="Compartir producto" className="flex size-12 shrink-0 items-center justify-center rounded-full border border-border hover:border-gold">
+                <Share2 className="size-4" strokeWidth={1.5} />
+              </button>
             </div>
-          )}
-
-          {/* Ingredients */}
-          {product.ingredients && (
-            <div className="border-t border-border/30 pt-5">
-              <h3 className="mb-2.5 text-[0.7rem] font-medium tracking-[0.2em] uppercase text-foreground">
-                Ingredientes
-              </h3>
-              <p className="whitespace-pre-line text-[0.85rem] font-light leading-[1.85] text-muted-foreground">
-                {product.ingredients}
-              </p>
-            </div>
-          )}
-
-          {product.brand && (
-            <p className="text-[0.82rem] font-light text-muted-foreground">
-              Marca: <span className="font-normal text-foreground">{product.brand}</span>
-            </p>
-          )}
-
-          {/* CTA buttons */}
-          <div className="flex flex-col gap-3 border-t border-border/30 pt-5">
-            {!soldOut ? (
-              <>
-                <Button
-                  size="lg"
-                  onClick={() => addItem(product)}
-                  className="w-full gap-2 rounded-none bg-foreground px-8 py-3 text-[0.7rem] font-medium tracking-[0.2em] uppercase text-background transition-colors duration-500 hover:bg-gold hover:text-espresso"
-                >
-                  <ShoppingBag className="size-4" strokeWidth={1.5} />
-                  Agregar al carrito
-                </Button>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <Button
-                    size="lg"
-                    className="flex-1 gap-2 rounded-none border border-[#25D366] bg-[#25D366] px-6 py-3 text-[0.7rem] font-medium tracking-[0.15em] uppercase text-white transition-colors duration-500 hover:bg-[#1eaf54]"
-                   render={
-  <a
-    href={waUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    onClick={handleWhatsAppClick}
-  />
-}
-                  >
-                    <MessageCircle className="size-4" strokeWidth={1.5} />
-                    Consultar por WhatsApp
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    onClick={handleShare}
-                    className="gap-2 rounded-none border-foreground/50 px-6 py-3 text-[0.7rem] font-light tracking-[0.18em] uppercase transition-colors duration-500 hover:bg-foreground hover:text-background"
-                  >
-                    <Share2 className="size-3.5" strokeWidth={1.5} />
-                    Compartir
-                  </Button>
-                </div>
-              </>
-            ) : (
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <Button size="lg" disabled className="flex-1 gap-2 rounded-none px-8 py-3 text-[0.7rem] font-light tracking-[0.2em] uppercase">
-                  <Package className="size-4" strokeWidth={1.5} />
-                  Producto agotado
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={handleShare}
-                  className="gap-2 rounded-none border-foreground/50 px-6 py-3 text-[0.7rem] font-light tracking-[0.18em] uppercase transition-colors duration-500 hover:bg-foreground hover:text-background"
-                >
-                  <Share2 className="size-3.5" strokeWidth={1.5} />
-                  Compartir
-                </Button>
-              </div>
-            )}
           </div>
 
-          {/* Badges */}
-          <div className="flex flex-wrap gap-2 pt-1">
-            {product.is_bestseller && (
-              <Badge variant="secondary" className="gap-1 rounded-none border border-border/60 bg-background px-3 py-1 text-[0.6rem] font-light uppercase tracking-[0.14em]">
-                <Star className="size-3 text-gold" strokeWidth={1.5} />
-                Más vendido
-              </Badge>
-            )}
-            {product.is_featured && (
-              <Badge variant="secondary" className="gap-1 rounded-none border border-border/60 bg-background px-3 py-1 text-[0.6rem] font-light uppercase tracking-[0.14em]">
-                <Star className="size-3 text-gold" strokeWidth={1.5} />
-                Destacado
-              </Badge>
-            )}
+          <div className="mt-8 border-t border-border">
+            {product.description && <Accordion title="Descripción" open>{product.description}</Accordion>}
+            {product.ingredients && <Accordion title="Ingredientes">{product.ingredients}</Accordion>}
+            <Accordion title="Detalles">
+              {[
+                product.brand && `Marca: ${product.brand}`,
+                product.category && `Categoría: ${product.category.name}`,
+                "La entrega y la disponibilidad se confirman por WhatsApp.",
+              ].filter(Boolean).join("\n")}
+            </Accordion>
           </div>
-        </motion.div>
+        </div>
       </div>
 
-      {/* Related products */}
       {related.length > 0 && (
-        <section className="mt-20 border-t border-border/30 pt-16">
-          <div className="mb-10 flex flex-col items-center gap-3 text-center">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-8 bg-gold/60" />
-              <span className="eyebrow">También te puede gustar</span>
-              <span className="h-px w-8 bg-gold/60" />
-            </div>
-            <h2 className="font-serif text-2xl font-light text-foreground">
-              Productos relacionados
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-4 md:grid-cols-4">
-            {related.map((p) => (
-              <ProductCard key={p.id} product={p} whatsapp={whatsapp} />
-            ))}
-          </div>
+        <section className="mt-16 sm:mt-24">
+          <h2 className="mb-6 font-serif text-3xl font-light sm:text-5xl">También te puede <em className="text-gold">gustar</em></h2>
+          <ProductRail products={related} whatsapp={whatsapp} />
         </section>
       )}
+
+      {/* Barra de compra fija en celular y tablet */}
+      <div data-buybar className="fixed inset-x-0 bottom-0 z-[60] border-t border-gold/30 bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_rgba(50,35,20,0.1)] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <span className="block truncate text-lg font-medium leading-tight tabular-nums">{formatPrice(product.price)}</span>
+            {comparePrice && <span className="block truncate text-xs text-muted-foreground line-through tabular-nums">{formatPrice(comparePrice)}</span>}
+          </div>
+          {itemCount > 0 && (
+            <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_CART_EVENT))} aria-label={`Ver pedido, ${itemCount} ${itemCount === 1 ? "producto" : "productos"}`} className="relative flex size-12 shrink-0 items-center justify-center rounded-full border border-border">
+              <ShoppingBasket className="size-5" strokeWidth={1.5} />
+              <span key={itemCount} className="animate-fade-up absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-gold text-[0.65rem] font-semibold text-espresso">{itemCount}</span>
+            </button>
+          )}
+          <button type="button" onClick={handleAdd} disabled={soldOut} className={cn(addClass, "shrink-0 px-5")}>
+            {added && <Check className="size-4" />}
+            {addLabel}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }
