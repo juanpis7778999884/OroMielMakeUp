@@ -71,7 +71,6 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/icon-dark-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/icon-light-32x32.png", sizes: "32x32", type: "image/png" },
     ],
@@ -95,7 +94,6 @@ export default function RootLayout({
       className="bg-background"
     >
       <head>
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-icon.png" />
         <link rel="manifest" href="/manifest.json" />
       </head>

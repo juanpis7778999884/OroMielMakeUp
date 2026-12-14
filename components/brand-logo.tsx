@@ -13,7 +13,7 @@ export function BrandLogo({
   return (
     <span className={cn("inline-flex items-center gap-3", className)}>
       <Image
-        src="/images/oromiel-logo.png"
+        src="/images/oromiel-marca.png"
         alt="Oromiel Makeup"
         width={size}
         height={size}
@@ -38,7 +38,7 @@ export function BrandLogo({
 export function BrandMark({ className, size = 24 }: { className?: string; size?: number }) {
   return (
     <Image
-      src="/images/oromiel-logo.png"
+      src="/images/oromiel-marca.png"
       alt="Oromiel Makeup"
       width={size}
       height={size}

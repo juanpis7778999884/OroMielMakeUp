@@ -1,3 +1,4 @@
+import { instagramUrl } from "@/lib/whatsapp"
 import type { Settings } from "@/lib/types"
 
 const SITE_URL = "https://oro-miel-make-up.vercel.app"
@@ -16,7 +17,7 @@ export function OrganizationJsonLd({ settings }: { settings?: Settings | null })
       settings?.hero_title ||
       "Tu nuevo lugar favorito para realzar tu belleza y cuidar tu piel en El Carmen de Chucurí, Santander.",
     url: SITE_URL,
-    logo: settings?.logo_url || `${SITE_URL}/images/oromiel-logo.png`,
+    logo: settings?.logo_url || `${SITE_URL}/images/oromiel-marca.png`,
     image: settings?.hero_image_url || `${SITE_URL}/images/hero-makeup.png`,
     address: settings?.address
       ? {
@@ -46,14 +47,7 @@ export function OrganizationJsonLd({ settings }: { settings?: Settings | null })
           availableLanguage: ["Spanish"],
         }
       : undefined,
-    sameAs: [
-      settings?.instagram
-        ? `https://instagram.com/${settings.instagram.replace("@", "")}`
-        : null,
-      settings?.facebook
-        ? `https://facebook.com/${settings.facebook}`
-        : null,
-    ].filter(Boolean),
+    sameAs: [instagramUrl(settings?.instagram)],
   }
 
   return (
@@ -178,7 +172,7 @@ export function LocalBusinessJsonLd({
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     name: "Oromiel Makeup",
-    image: settings?.logo_url || `${SITE_URL}/images/oromiel-logo.png`,
+    image: settings?.logo_url || `${SITE_URL}/images/oromiel-marca.png`,
     address: {
       "@type": "PostalAddress",
       streetAddress: settings?.address || "El Carmen de Chucurí",

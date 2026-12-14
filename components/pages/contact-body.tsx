@@ -2,10 +2,10 @@
 
 import { motion } from "framer-motion"
 import { MapPin, Clock, MessageCircle } from "lucide-react"
-import { FaInstagram, FaFacebook } from "react-icons/fa"
+import { FaInstagram } from "react-icons/fa"
 import { Button } from "@/components/ui/button"
 import { Reveal } from "@/components/reveal"
-import { whatsappUrl, instagramUrl, facebookUrl } from "@/lib/whatsapp"
+import { whatsappUrl, instagramUrl } from "@/lib/whatsapp"
 import type { Settings } from "@/lib/types"
 import { getSafeMapSrc } from "@/lib/map-embed"
 import { ease } from "@/lib/animation"
@@ -84,7 +84,7 @@ export function ContactBody({ settings }: { settings?: Settings | null }) {
                 </motion.div>
               )}
 
-              {(settings?.instagram || settings?.facebook) && (
+              {settings?.instagram && (
                 <div>
                   <h2 className="mb-3 text-[0.7rem] font-medium tracking-[0.22em] uppercase text-foreground">
                     Síguenos
@@ -98,22 +98,9 @@ export function ContactBody({ settings }: { settings?: Settings | null }) {
                         aria-label="Instagram"
                         whileHover={{ y: -2 }}
                         transition={{ duration: 0.3, ease }}
-                        className="flex size-10 items-center justify-center border border-border/60 text-muted-foreground transition-all duration-500 hover:border-foreground hover:bg-foreground hover:text-background"
+                        className="flex size-11 items-center justify-center border border-border/60 text-muted-foreground transition-all duration-500 hover:border-foreground hover:bg-foreground hover:text-background"
                       >
                         <FaInstagram className="size-4" />
-                      </motion.a>
-                    )}
-                    {settings?.facebook && (
-                      <motion.a
-                        href={facebookUrl(settings.facebook)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Facebook"
-                        whileHover={{ y: -2 }}
-                        transition={{ duration: 0.3, ease }}
-                        className="flex size-10 items-center justify-center border border-border/60 text-muted-foreground transition-all duration-500 hover:border-foreground hover:bg-foreground hover:text-background"
-                      >
-                        <FaFacebook className="size-4" />
                       </motion.a>
                     )}
                   </div>
