@@ -65,9 +65,10 @@ export default async function CatalogPage({
   const category = typeof params.categoria === "string" ? params.categoria : undefined
   const search = typeof params.q === "string" ? params.q : undefined
   const sort = typeof params.orden === "string" ? params.orden : undefined
+  const status = params.estado === "nuevo" || params.estado === "oferta" ? params.estado : undefined
 
   const [catalog, settings] = await Promise.all([
-    getCatalogProducts({ category, search, sort }, { offset: 0, limit: 12 }),
+    getCatalogProducts({ category, search, sort, status }, { offset: 0, limit: 12 }),
     getSettings(),
   ])
 
@@ -87,6 +88,7 @@ export default async function CatalogPage({
           initialCategory={category}
           initialSearch={search}
           initialSort={sort}
+          initialStatus={status}
           whatsapp={settings?.whatsapp}
         />
       </SiteShell>

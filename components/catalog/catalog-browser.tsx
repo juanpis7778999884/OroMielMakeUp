@@ -1,23 +1,17 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
-import { Search, SlidersHorizontal, X, Loader2, Package } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Loader2, Search, SlidersHorizontal, X } from "lucide-react"
 import { ProductCard } from "@/components/product-card"
+import { DEFAULT_FILTERS, FilterSheet, SORT_OPTIONS, STATUS_OPTIONS, type Filters } from "@/components/catalog/filter-sheet"
+import { useCart } from "@/components/cart/cart-provider"
 import { loadMoreProducts } from "@/lib/actions/catalog"
+import { whatsappUrl } from "@/lib/whatsapp"
 import type { Category, Product } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 12
-
-const SORT_OPTIONS = [
-  { value: "recientes", label: "Más recientes" },
-  { value: "precio-asc", label: "Menor precio" },
-  { value: "precio-desc", label: "Mayor precio" },
-  { value: "nombre", label: "A - Z" },
-]
 
 type Props = {
   initialProducts: Product[]
@@ -26,6 +20,7 @@ type Props = {
   initialCategory?: string
   initialSearch?: string
   initialSort?: string
+  initialStatus?: string
   whatsapp?: string | null
 }
 
@@ -36,316 +31,258 @@ export function CatalogBrowser({
   initialCategory,
   initialSearch,
   initialSort,
+  initialStatus,
   whatsapp,
 }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { itemCount } = useCart()
+  const [pending, startTransition] = useTransition()
 
-  const [products, setProducts] = useState<Product[]>(initialProducts)
+  const [source, setSource] = useState(initialProducts)
+  const [products, setProducts] = useState(initialProducts)
   const [total, setTotal] = useState(initialTotal)
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState(false)
-  const [offset, setOffset] = useState(initialProducts.length)
+  const [sheetOpen, setSheetOpen] = useState(false)
 
-  const activeCategory = initialCategory ?? "todos"
-  const activeSort = initialSort ?? "recientes"
+  // Cuando el servidor manda resultados nuevos (otro filtro), se reemplaza la lista
+  // durante el render, sin pasar por un efecto.
+  if (source !== initialProducts) {
+    setSource(initialProducts)
+    setProducts(initialProducts)
+    setTotal(initialTotal)
+    setLoadError(false)
+  }
+
+  const sourceRef = useRef(initialProducts)
+  useEffect(() => {
+    sourceRef.current = initialProducts
+  }, [initialProducts])
+
+  const filters: Filters = {
+    categoria: initialCategory ?? "todos",
+    estado: initialStatus ?? "todos",
+    orden: initialSort ?? "recientes",
+  }
   const activeSearch = initialSearch ?? ""
-
+  const filterCount = [filters.categoria !== "todos", filters.estado !== "todos", filters.orden !== "recientes"].filter(Boolean).length
+  const hasFilters = filterCount > 0 || Boolean(activeSearch)
+  const offset = products.length
   const hasMore = offset < total
-
-  const updateParams = useCallback(
-    (key: string, value: string | null) => {
-      const sp = new URLSearchParams(searchParams.toString())
-      if (value && value !== "todos" && value !== "recientes") {
-        sp.set(key, value)
-      } else {
-        sp.delete(key)
-      }
-      router.push(`/catalogo?${sp.toString()}`, { scroll: false })
-    },
-    [router, searchParams],
-  )
 
   const [searchInput, setSearchInput] = useState(activeSearch)
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(null)
   const loadMoreRef = useRef<HTMLDivElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
 
+  function navigate(changes: Record<string, string>) {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    const params = new URLSearchParams(searchParams.toString())
+    for (const [key, value] of Object.entries(changes)) {
+      if (value && value !== "todos" && value !== "recientes") params.set(key, value)
+      else params.delete(key)
+    }
+    const query = params.toString()
+    startTransition(() => router.push(query ? `/catalogo?${query}` : "/catalogo", { scroll: false }))
+  }
+
   function handleSearchInput(value: string) {
     setSearchInput(value)
     if (debounceRef.current) clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => {
-      updateParams("q", value.trim() || null)
-    }, 400)
+    debounceRef.current = setTimeout(() => navigate({ q: value.trim() }), 400)
   }
 
   function clearSearch() {
     setSearchInput("")
-    updateParams("q", null)
+    navigate({ q: "" })
   }
 
-  function handleCategoryClick(slug: string) {
-    updateParams("categoria", slug === "todos" ? null : slug)
+  function clearAll() {
+    setSearchInput("")
+    navigate({ q: "", ...DEFAULT_FILTERS })
   }
 
-  function handleSortChange(value: string) {
-    updateParams("orden", value === "recientes" ? null : value)
+  function applyFilters(next: Filters) {
+    setSheetOpen(false)
+    navigate(next)
+    resultsRef.current?.scrollIntoView({ block: "start" })
   }
+
+  useEffect(() => () => { if (debounceRef.current) clearTimeout(debounceRef.current) }, [])
 
   const handleLoadMore = useCallback(async () => {
     if (loading || offset >= total) return
+    const startedWith = sourceRef.current
     setLoading(true)
     setLoadError(false)
     try {
       const result = await loadMoreProducts(
-        { category: initialCategory, search: initialSearch, sort: initialSort },
+        { category: initialCategory, search: initialSearch, sort: initialSort, status: initialStatus },
         offset,
         PAGE_SIZE,
       )
-      setProducts((prev) => [...prev, ...result.products])
+      // si cambiaron los filtros mientras cargaba, se descarta
+      if (sourceRef.current !== startedWith) return
+      if (result.products.length === 0) {
+        setLoadError(true)
+        return
+      }
+      setProducts((previous) => [...previous, ...result.products])
       setTotal(result.total)
-      setOffset((prev) => prev + result.products.length)
     } catch {
       setLoadError(true)
     } finally {
       setLoading(false)
     }
-  }, [initialCategory, initialSearch, initialSort, loading, offset, total])
+  }, [initialCategory, initialSearch, initialSort, initialStatus, loading, offset, total])
 
   useEffect(() => {
     const target = loadMoreRef.current
-    if (!target || !hasMore || loading) return
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) void handleLoadMore()
-    }, { rootMargin: "500px 0px" })
+    if (!target || !hasMore || loading || loadError) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void handleLoadMore()
+      },
+      { rootMargin: "500px 0px" },
+    )
     observer.observe(target)
     return () => observer.disconnect()
-  }, [handleLoadMore, hasMore, loading])
+  }, [handleLoadMore, hasMore, loading, loadError])
 
-  useEffect(() => {
-    if (!activeSearch) return
-    const timer = window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120)
-    return () => window.clearTimeout(timer)
-  }, [activeSearch, initialProducts])
-
-  useEffect(() => {
-    setProducts(initialProducts)
-    setTotal(initialTotal)
-    setOffset(initialProducts.length)
-  }, [initialProducts, initialTotal])
-
-  const hasActiveFilters =
-    activeCategory !== "todos" || activeSearch || activeSort !== "recientes"
+  const chips = [{ slug: "todos", name: "Todo" }, ...categories]
 
   return (
-    <div className="mx-auto max-w-[1600px] px-5 py-12 sm:px-8 sm:py-16 lg:px-14">
-      {/* Editorial header */}
-      <div className="mb-10 flex flex-col justify-between gap-6 border-b border-border/50 pb-8 md:flex-row md:items-end">
-        <div>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="mb-4 flex items-center gap-3"
-          >
-            <span className="h-px w-8 bg-gold/60" />
-            <span className="eyebrow">Catálogo</span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.05 }}
-            className="font-serif text-4xl font-light leading-[1.05] tracking-[-0.01em] text-foreground md:text-5xl"
-          >
-            Nuestros Productos
-          </motion.h1>
-        </div>
-        <p className="text-[0.72rem] font-light tracking-[0.16em] uppercase text-muted-foreground">
+    <div className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-8 lg:px-14">
+      <header className="flex items-end justify-between gap-4 pb-4 pt-7 sm:pt-12">
+        <h1 className="font-serif text-4xl font-light leading-none tracking-[-0.02em] sm:text-6xl">
+          El <em className="text-gold">catálogo</em>
+        </h1>
+        <p aria-live="polite" className="shrink-0 text-sm font-light text-muted-foreground">
           {total} {total === 1 ? "producto" : "productos"}
         </p>
-      </div>
+      </header>
 
-      {/* Search + Sort */}
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <label htmlFor="catalog-search" className="sr-only">
-            Buscar productos
-          </label>
-          <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/50" strokeWidth={1.5} aria-hidden="true" />
-          <input
-            id="catalog-search"
-            value={searchInput}
-            onChange={(e) => handleSearchInput(e.target.value)}
-            className="flex h-12 w-full rounded-none border border-border/60 bg-background pl-10 pr-9 text-[0.82rem] font-light outline-none transition-all duration-300 focus:border-foreground/50 focus:ring-1 focus:ring-foreground/10"
-            placeholder="Buscar productos..."
-          />
-          {searchInput && (
-            <button
-              onClick={clearSearch}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 text-muted-foreground/50 transition-colors hover:text-foreground"
-            >
-              <X className="size-3.5" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <SlidersHorizontal className="size-4 text-muted-foreground/50" strokeWidth={1.5} />
-          <select
-            value={activeSort}
-            onChange={(e) => handleSortChange(e.target.value)}
-            className="h-12 rounded-none border border-border/60 bg-background px-4 text-[0.82rem] font-light outline-none transition-all duration-300 focus:border-foreground/50 focus:ring-1 focus:ring-foreground/10"
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Category pills */}
-      {categories.length > 0 && (
-        <div className="sticky top-16 z-30 -mx-5 mb-10 flex gap-2 overflow-x-auto border-y border-border/50 bg-background/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:flex-wrap sm:overflow-visible sm:border-0 sm:bg-transparent sm:px-0 sm:py-0">
-          <button
-            onClick={() => handleCategoryClick("todos")}
-            className={cn(
-              "rounded-none border px-6 py-2.5 text-[0.68rem] font-light tracking-[0.18em] uppercase transition-colors duration-500",
-              activeCategory === "todos"
-                ? "border-foreground bg-foreground text-background"
-                : "border-border/60 bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground",
+      {/* Búsqueda y categorías siempre a la mano, justo debajo de la barra del sitio */}
+      <div className="sticky top-16 z-30 -mx-4 border-b border-border/70 bg-background/95 px-4 py-2 backdrop-blur-md sm:top-[4.5rem] sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+        <div className="flex gap-2">
+          <div role="search" className="relative min-w-0 flex-1">
+            <label htmlFor="catalog-search" className="sr-only">Buscar productos</label>
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <input
+              id="catalog-search"
+              type="search"
+              enterKeyHint="search"
+              value={searchInput}
+              onChange={(event) => handleSearchInput(event.target.value)}
+              placeholder="¿Qué estás buscando?"
+              className="h-12 w-full rounded-full border border-border bg-background pl-11 pr-12 text-base outline-none focus:border-gold focus:ring-2 focus:ring-gold/30 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchInput && (
+              <button type="button" onClick={clearSearch} aria-label="Borrar búsqueda" className="absolute right-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground">
+                <X className="size-4" />
+              </button>
             )}
-          >
-            Todos
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => handleCategoryClick(cat.slug)}
-              className={cn(
-                "rounded-none border px-6 py-2.5 text-[0.68rem] font-light tracking-[0.18em] uppercase transition-colors duration-500",
-                activeCategory === cat.slug
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border/60 bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground",
-              )}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Active filters */}
-      <AnimatePresence>
-        {hasActiveFilters && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="mb-8 flex flex-wrap items-center gap-2 text-[0.78rem] font-light text-muted-foreground"
-          >
-            <span>Filtros activos:</span>
-            {activeCategory !== "todos" && (
-              <span className="inline-flex items-center gap-1 rounded-none border border-border/60 bg-background px-3 py-1 text-[0.7rem] font-light text-foreground">
-                {categories.find((c) => c.slug === activeCategory)?.name ?? activeCategory}
-                <button onClick={() => handleCategoryClick("todos")} className="ml-0.5 text-muted-foreground/60 hover:text-foreground">
-                  <X className="size-3" />
-                </button>
-              </span>
-            )}
-            {activeSearch && (
-              <span className="inline-flex items-center gap-1 rounded-none border border-border/60 bg-background px-3 py-1 text-[0.7rem] font-light text-foreground">
-                &ldquo;{activeSearch}&rdquo;
-                <button onClick={clearSearch} className="ml-0.5 text-muted-foreground/60 hover:text-foreground">
-                  <X className="size-3" />
-                </button>
-              </span>
-            )}
-            <button
-              onClick={() => {
-                setSearchInput("")
-                router.push("/catalogo", { scroll: false })
-              }}
-              className="border-b border-foreground/30 text-[0.72rem] font-light tracking-[0.08em] uppercase text-foreground transition-colors hover:border-foreground/60"
-            >
-              Limpiar todo
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Product grid */}
-      <div ref={resultsRef} id="catalog-results" className="scroll-mt-24">
-      {products.length > 0 ? (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} whatsapp={whatsapp} />
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center border border-border/30 bg-background py-24">
-          <div className="flex size-16 items-center justify-center rounded-full border border-border/40">
-            <Package className="size-7 text-muted-foreground/30" strokeWidth={1} />
           </div>
-          <h3 className="mt-6 text-[0.92rem] font-light text-foreground">
-            No se encontraron productos
-          </h3>
-          <p className="mt-1.5 max-w-xs text-center text-[0.82rem] font-light leading-relaxed text-muted-foreground">
-            {hasActiveFilters
-              ? "Prueba cambiando los filtros o la búsqueda."
-              : "Aún no hay productos disponibles en el catálogo."}
-          </p>
-          {hasActiveFilters && (
-            <button
-              onClick={() => {
-                setSearchInput("")
-                router.push("/catalogo", { scroll: false })
-              }}
-              className="mt-6 border-b border-foreground/30 pb-0.5 text-[0.78rem] font-light tracking-[0.08em] uppercase text-foreground transition-colors hover:border-foreground/60"
-            >
-              Limpiar filtros
-            </button>
-          )}
+          <button type="button" onClick={() => setSheetOpen(true)} className="hidden h-12 shrink-0 items-center gap-2 rounded-full border border-border px-5 text-sm transition-colors hover:border-gold lg:inline-flex">
+            <SlidersHorizontal className="size-4" /> Filtrar{filterCount > 0 && ` (${filterCount})`}
+          </button>
         </div>
-      )}
 
+        {categories.length > 0 && (
+          <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+            {chips.map((category) => (
+              <button
+                key={category.slug}
+                type="button"
+                aria-pressed={filters.categoria === category.slug}
+                onClick={() => navigate({ categoria: category.slug })}
+                className={cn(
+                  "min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
+                  filters.categoria === category.slug ? "border-espresso bg-espresso text-espresso-foreground" : "border-border text-muted-foreground hover:border-gold hover:text-foreground",
+                )}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Infinite scroll trigger + manual fallback */}
-      {hasMore && <div ref={loadMoreRef} className="h-2 w-full" aria-hidden="true" />}
-      {hasMore && (
-        <div className="mt-14 flex flex-col items-center gap-3">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={handleLoadMore}
-            disabled={loading}
-            className="min-w-[240px] rounded-none border-foreground/60 px-8 py-3 text-[0.7rem] font-light tracking-[0.2em] uppercase transition-colors duration-500 hover:bg-foreground hover:text-background"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                Cargando...
-              </>
-            ) : (
-              `Cargar más (${products.length} de ${total})`
-            )}
-          </Button>
-          {loadError && (
-            <p className="text-[0.78rem] font-light text-destructive">
-              Error al cargar más productos. Intenta de nuevo.
-            </p>
-          )}
+      {hasFilters && (
+        <div className="flex flex-wrap items-center gap-2 pt-3 text-sm">
+          {activeSearch && <span className="max-w-full truncate rounded-full bg-porcelain px-3 py-1.5">“{activeSearch}”</span>}
+          {filters.estado !== "todos" && <span className="rounded-full bg-porcelain px-3 py-1.5">{STATUS_OPTIONS.find((o) => o.value === filters.estado)?.label ?? filters.estado}</span>}
+          {filters.orden !== "recientes" && <span className="rounded-full bg-porcelain px-3 py-1.5">{SORT_OPTIONS.find((o) => o.value === filters.orden)?.label}</span>}
+          <button type="button" onClick={clearAll} className="min-h-11 px-2 text-gold-ink underline underline-offset-4">Limpiar todo</button>
         </div>
       )}
 
-      {/* End marker */}
-      {!hasMore && products.length > 0 && (
-        <p className="mt-14 text-center text-[0.72rem] font-light tracking-[0.1em] uppercase text-muted-foreground/50">
-          Has visto todos los {total} productos
-        </p>
+      <div ref={resultsRef} aria-busy={pending} className={cn("scroll-mt-48 pt-5 transition-opacity", pending && "opacity-50")}>
+        {products.length > 0 ? (
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-12">
+            {products.map((product) => (
+              <li key={product.id} className="cv-card min-w-0">
+                <ProductCard product={product} whatsapp={whatsapp} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="honeycomb flex flex-col items-center rounded-3xl px-6 py-20 text-center">
+            <p className="font-script text-4xl text-gold-ink">¡ay, nada por aquí!</p>
+            <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+              {hasFilters
+                ? "No encontramos productos con esa búsqueda. Prueba con otra palabra o quita los filtros."
+                : "Todavía no hay productos disponibles en el catálogo."}
+            </p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              {hasFilters && (
+                <button type="button" onClick={clearAll} className="min-h-12 rounded-full bg-espresso px-6 text-sm font-medium text-espresso-foreground">Ver todo el catálogo</button>
+              )}
+              <a
+                href={whatsappUrl(whatsapp, activeSearch ? `Hola Oromiel Makeup, estoy buscando "${activeSearch}". ¿Lo tienen?` : undefined)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-gold/60 px-6 text-sm"
+              >
+                Preguntar por WhatsApp
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {hasMore && (
+        <>
+          <div ref={loadMoreRef} className="h-2 w-full" aria-hidden="true" />
+          <div className="mt-10 flex flex-col items-center gap-3">
+            <button type="button" onClick={handleLoadMore} disabled={loading} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-espresso px-8 text-sm font-medium disabled:opacity-60">
+              {loading && <Loader2 className="size-4 animate-spin" />}
+              {loading ? "Cargando…" : `Ver más (${products.length} de ${total})`}
+            </button>
+            {loadError && <p role="alert" className="text-sm text-destructive">No se pudieron cargar más productos. Toca “Ver más” para intentar otra vez.</p>}
+          </div>
+        </>
       )}
+
+      {!hasMore && products.length > 0 && <p className="mt-12 text-center font-serif text-lg italic text-muted-foreground">Ya viste los {total} productos.</p>}
+
+      {/* Filtrar, al alcance del pulgar */}
+      {products.length > 0 && <button
+        data-filterpill
+        type="button"
+        onClick={() => setSheetOpen(true)}
+        className={cn(
+          "fixed left-1/2 z-[60] inline-flex -translate-x-1/2 whitespace-nowrap min-h-12 items-center gap-2 rounded-full bg-espresso px-6 text-sm font-medium text-espresso-foreground shadow-luxe-lg lg:hidden",
+          itemCount > 0 ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1.25rem+env(safe-area-inset-bottom))]",
+        )}
+      >
+        <SlidersHorizontal className="size-4" />
+        Filtrar
+        {filterCount > 0 && <span className="flex size-6 items-center justify-center rounded-full bg-gold text-xs text-espresso">{filterCount}</span>}
+      </button>}
+
+      <FilterSheet open={sheetOpen} onOpenChange={setSheetOpen} initial={filters} categories={categories} onApply={applyFilters} />
     </div>
   )
 }

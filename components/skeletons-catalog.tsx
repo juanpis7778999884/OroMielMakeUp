@@ -2,38 +2,19 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 export function CatalogSkeleton() {
   return (
-    <div className="mx-auto max-w-[1400px] px-5 py-12 sm:px-8 sm:py-16">
-      {/* Header */}
-      <div className="mb-12 text-center">
-        <Skeleton className="mx-auto h-3 w-20" />
-        <Skeleton className="mx-auto mt-3 h-10 w-48" />
-        <Skeleton className="mx-auto mt-3 h-4 w-32" />
+    <div aria-busy="true" aria-label="Cargando catálogo" className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-8 lg:px-14">
+      <Skeleton className="mb-4 mt-7 h-10 w-48 sm:mt-12 sm:h-14 sm:w-72" />
+      <Skeleton className="h-12 w-full rounded-full" />
+      <div className="mt-2 flex gap-2 overflow-hidden">
+        {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-11 w-24 shrink-0 rounded-full" />)}
       </div>
-
-      {/* Search + sort bar */}
-      <div className="mb-8 flex gap-3">
-        <Skeleton className="h-11 flex-1 rounded-full" />
-        <Skeleton className="h-11 w-36 rounded-full" />
-      </div>
-
-      {/* Category pills */}
-      <div className="mb-10 flex gap-2">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} className="h-10 w-20 rounded-full" />
-        ))}
-      </div>
-
-      {/* Grid */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {Array.from({ length: 12 }).map((_, i) => (
-          <div key={i} className="flex flex-col overflow-hidden bg-background">
-            <Skeleton className="aspect-square w-full rounded-none" />
-            <div className="flex flex-col gap-2 p-1 pt-4">
-              <Skeleton className="h-2.5 w-14" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-4 w-1/3 mt-auto" />
-              <Skeleton className="h-9 w-full mt-2 rounded-full" />
-            </div>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-8 pt-5 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="min-w-0">
+            <Skeleton className="aspect-[4/5] w-full" />
+            <Skeleton className="mt-3 h-5 w-3/4" />
+            <Skeleton className="mt-2 h-4 w-1/3" />
+            <Skeleton className="mt-3 h-11 w-full rounded-full" />
           </div>
         ))}
       </div>
