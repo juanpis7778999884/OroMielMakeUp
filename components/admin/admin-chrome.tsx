@@ -49,7 +49,11 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="admin-main flex-1 overflow-y-auto">
-          <div className="admin-page mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+          <div className="admin-topbar hidden h-[58px] shrink-0 items-center justify-between border-b px-8 lg:flex">
+            <div className="flex items-center gap-2 text-[0.68rem] tracking-[0.08em] text-muted-foreground"><span className="font-medium text-foreground">OROMIEL</span><span className="text-border">/</span><span>Administración</span></div>
+            <Link href="/" className="text-[0.68rem] font-medium tracking-[0.04em] text-muted-foreground transition-colors hover:text-foreground">Ver tienda ↗</Link>
+          </div>
+          <div className="admin-page mx-auto w-full max-w-[1500px] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
             {children}
           </div>
         </main>
