@@ -18,7 +18,7 @@ export default async function AdminInventoryPage() {
   const date = (value: string) => new Date(value).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short", timeZone: "America/Bogota" })
 
   return (
-    <div className="space-y-8">
+    <div className="admin-inventory space-y-8">
       <div>
         <p className="text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Control de existencias</p>
         <h1 className="mt-1 font-serif text-2xl font-light text-foreground">Inventario</h1>
