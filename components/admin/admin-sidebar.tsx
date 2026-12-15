@@ -40,7 +40,11 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
     <aside className="admin-sidebar flex h-full w-[272px] flex-col">
       <div className="admin-sidebar-brand px-6 pb-6 pt-7">
         <Link href="/admin" className="inline-flex items-center">
-          <BrandLogo size={30} />
+          <BrandLogo size={30} showText={false} />
+          <span className="ml-3 flex flex-col leading-none">
+            <span className="font-serif text-[1.35rem] font-light tracking-[0.22em] text-[#fff8ed]">OROMIEL</span>
+            <span className="mt-1 text-[0.55rem] font-light uppercase tracking-[0.3em] text-[#d9cbb7]/65">Maquillaje &amp; Piel</span>
+          </span>
         </Link>
         <div className="mt-5 flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-[#d8b77a] shadow-[0_0_12px_#d8b77a]" />
