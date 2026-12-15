@@ -50,7 +50,7 @@ export function ProductCard({ product, whatsapp }: { product: Product; whatsapp?
       transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
       className="product-card-motion group flex h-full min-w-0 flex-col"
     >
-      <Link href={`/producto/${product.slug}`} className="product-visual relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-porcelain"
+      <Link href={`/producto/${product.slug}`} className={cn("product-visual relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-porcelain", !imageLoaded && "animate-shimmer-premium")}
         data-loaded={imageLoaded}>
         <Image
           src={image}
