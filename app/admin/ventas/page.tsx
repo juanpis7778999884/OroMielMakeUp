@@ -25,7 +25,7 @@ export default async function AdminSalesPage() {
     ...online.map(x=>({...x,channel:"Pedido web",number:x.order_number,customer:x.customer_name,method:x.payment_method||"Por definir",paid:x.payment_status==="verificado"})),
     ...inPerson.map(x=>({...x,channel:"Venta física",number:x.sale_number,customer:x.customer_name||"Venta de mostrador",method:x.payment_method,paid:true}))
   ].sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime())
-  return <div className="space-y-7">
+  return <div className="admin-sales space-y-7">
     <div><Link href="/admin" className="mb-3 inline-flex items-center gap-2 text-xs text-muted-foreground"><ArrowLeft className="size-3.5"/> Dashboard</Link><p className="text-[0.62rem] uppercase tracking-[0.2em] text-gold">Administración financiera</p><h1 className="font-serif text-3xl font-light">Ventas</h1><p className="mt-1 text-sm text-muted-foreground">Resumen unificado de tienda virtual y punto de venta · últimos 30 días.</p></div>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <Metric title="Ingresos físicos" value={physicalTotal} detail={inPerson.length+" ventas"} icon={<Store className="size-4"/>}/>
