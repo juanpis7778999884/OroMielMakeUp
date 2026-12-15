@@ -13,7 +13,7 @@ export default async function AdminProductsPage() {
     supabase.from("products").select("*, category:categories(*), product_images(id, product_id, url, sort_order)").order("created_at", { ascending: false }),
     supabase.from("categories").select("*").order("sort_order", { ascending: true }),
   ])
-  return <div>
+  return <div className="admin-products">
     <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
       <div><h1 className="font-serif text-2xl font-light text-foreground">Productos</h1><p className="mt-1.5 text-[0.82rem] font-light text-muted-foreground">{products?.length ?? 0} productos en total</p></div>
       <div className="flex gap-2">
