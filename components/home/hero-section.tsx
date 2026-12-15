@@ -35,7 +35,7 @@ export function HeroSection({
       fill
       priority
       sizes="(max-width: 1024px) 86vw, 40vw"
-      className={main.cover ? "object-cover" : "object-contain p-3 pt-10"}
+      className={main.cover ? "hero-image-drift object-cover" : "hero-image-drift object-contain p-3 pt-10"}
     />
   )
 
@@ -68,11 +68,11 @@ export function HeroSection({
             {subtitle || "Tu nuevo lugar favorito para realzar tu belleza y cuidar tu piel."}
           </p>
           <div className="arch-in mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "0.6s" }}>
-            <Link href="/catalogo" className="group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-espresso px-8 text-[0.85rem] font-medium text-espresso-foreground transition-colors duration-300 hover:bg-gold hover:text-espresso">
+            <Link href="/catalogo" className="button-luxe group inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-espresso px-8 text-[0.85rem] font-medium text-espresso-foreground transition-all duration-500 hover:bg-gold hover:text-espresso">
               Ver el catálogo
               <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={1.5} />
             </Link>
-            <Link href="/promociones" className="inline-flex min-h-13 items-center justify-center rounded-full border border-gold/60 px-8 text-[0.85rem] font-medium text-foreground transition-colors duration-300 hover:bg-gold/10">
+            <Link href="/promociones" className="button-outline-luxe inline-flex min-h-13 items-center justify-center rounded-full border border-gold/60 px-8 text-[0.85rem] font-medium text-foreground transition-all duration-500 hover:bg-gold/10">
               Ver promociones
             </Link>
           </div>
@@ -81,7 +81,7 @@ export function HeroSection({
         <div className="relative mx-auto w-full max-w-[30rem] pb-10 lg:max-w-none">
           <div aria-hidden="true" className="arch pointer-events-none absolute inset-x-[7%] bottom-16 top-[-14px] border border-gold/50" />
           <div className="arch-in relative ml-auto aspect-[4/5] w-[88%]" style={{ animationDelay: "0.25s" }}>
-            <div className="arch relative size-full overflow-hidden bg-porcelain shadow-luxe-lg">
+            <div className="hero-image-frame arch relative size-full overflow-hidden bg-porcelain shadow-luxe-lg">
               {!main ? (
                 <div className="honeycomb flex size-full flex-col items-center justify-center gap-3 px-8 text-center">
                   <span className="font-script text-4xl text-gold-ink">muy pronto</span>
