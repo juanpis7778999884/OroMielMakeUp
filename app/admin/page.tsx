@@ -122,7 +122,7 @@ export default async function AdminDashboardPage() {
   const oos = outOfStock ?? 0
 
   return (
-    <div className="space-y-8">
+    <div className="admin-dashboard space-y-8">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
