@@ -32,7 +32,7 @@ export default async function AdminOrdersPage() {
   const { count: shippedCount } = await supabase.from("orders").select("id", { count: "exact", head: true }).eq("status", "enviado").is("archived_at", null)
 
   return (
-    <div className="space-y-7">
+    <div className="admin-orders space-y-7">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link href="/admin" className="mb-3 inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5"/> Dashboard</Link>
