@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { motion } from "framer-motion"
 import Link from "next/link"
 import Image from "next/image"
 import { Check, Plus } from "lucide-react"
@@ -41,16 +42,23 @@ export function ProductCard({ product, whatsapp }: { product: Product; whatsapp?
   }
 
   return (
-    <article className="group flex h-full min-w-0 flex-col">
-      <Link href={`/producto/${product.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-porcelain">
+    <motion.article
+      initial={{ opacity: 0, y: 26, scale: 0.985 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12, margin: "0px 0px -36px 0px" }}
+      transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+      className="product-card-motion group flex h-full min-w-0 flex-col"
+    >
+      <Link href={`/producto/${product.slug}`} className="product-visual relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-porcelain">
         <Image
           src={image}
           alt={product.name}
           fill
           sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, (max-width: 1600px) 25vw, 380px"
-          className="object-contain p-3 transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+          className="product-image object-contain p-3 transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.075]"
         />
-        <span className="absolute left-2 top-2 flex flex-col items-start gap-1">
+        <span aria-hidden="true" className="product-image-glint pointer-events-none absolute inset-0 z-[1]" />
+        <span className="absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
           {badge && <span className={cn(BADGE, badge.className)}>{badge.label}</span>}
           {discount > 0 && !soldOut && <span className={cn(BADGE, "bg-gold text-espresso")}>-{discount}%</span>}
         </span>
@@ -70,8 +78,10 @@ export function ProductCard({ product, whatsapp }: { product: Product; whatsapp?
           <button type="button" disabled className="mt-3 min-h-11 w-full rounded-full border border-border text-sm text-muted-foreground">Agotado</button>
         ) : (
           <div className="mt-3 flex gap-1.5 sm:gap-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 420, damping: 22 }}
               onClick={handleAdd}
               aria-label={`Agregar ${product.name} al pedido`}
               className={cn(
@@ -81,11 +91,11 @@ export function ProductCard({ product, whatsapp }: { product: Product; whatsapp?
             >
               {added ? <Check className="size-4" /> : <Plus className="size-4" />}
               {added ? "Agregado" : "Agregar"}
-            </button>
+            </motion.button>
             <WhatsAppButton url={waUrl} productId={product.id} productName={product.name} />
           </div>
         )}
       </div>
-    </article>
+    </motion.article>
   )
 }
