@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react"
+import { motion } from "framer-motion"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Loader2, Search, SlidersHorizontal, X } from "lucide-react"
 import { ProductCard } from "@/components/product-card"
@@ -208,8 +209,8 @@ export function CatalogBrowser({
                 aria-pressed={filters.categoria === category.slug}
                 onClick={() => navigate({ categoria: category.slug })}
                 className={cn(
-                  "min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm transition-colors",
-                  filters.categoria === category.slug ? "border-espresso bg-espresso text-espresso-foreground" : "border-border text-muted-foreground hover:border-gold hover:text-foreground",
+                  "min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm transition-all duration-500 ease-out hover:-translate-y-0.5",
+                  filters.categoria === category.slug ? "border-espresso bg-espresso text-espresso-foreground shadow-luxe" : "border-border text-muted-foreground hover:border-gold hover:bg-gold/5 hover:text-foreground",
                 )}
               >
                 {category.name}
@@ -228,13 +229,20 @@ export function CatalogBrowser({
         </div>
       )}
 
-      <div ref={resultsRef} aria-busy={pending} className={cn("scroll-mt-48 pt-5 transition-opacity", pending && "opacity-50")}>
+      <div ref={resultsRef} aria-busy={pending} className={cn("scroll-mt-48 pt-5 transition-opacity duration-500 ease-out", pending && "opacity-45") }>
         {products.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-y-12">
-            {products.map((product) => (
-              <li key={product.id} className="cv-card min-w-0">
+            {products.map((product, index) => (
+              <motion.li
+                key={product.id}
+                initial={{ opacity: 0, y: 24, scale: 0.985 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.62, delay: (index % 4) * 0.055, ease: [0.22, 1, 0.36, 1] }}
+                className="cv-card min-w-0"
+              >
                 <ProductCard product={product} whatsapp={whatsapp} />
-              </li>
+              </motion.li>
             ))}
           </ul>
         ) : (
