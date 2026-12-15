@@ -66,6 +66,10 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
                     ? pathname === href
                     : pathname.startsWith(href)
           return (
+            <div key={href}>
+              {(index === 0 || links[index - 1].section !== section) && (
+                <p className="px-3 pb-2 pt-5 text-[0.57rem] font-semibold uppercase tracking-[0.18em] text-[#c7b69c]/45">{section}</p>
+              )}
             <Link
               key={href}
               href={href}
@@ -79,6 +83,7 @@ export function AdminSidebar({ onNavigate }: { onNavigate?: () => void } = {}) {
               <span>{label}</span>
               {active && <span className="ml-auto size-1.5 rounded-full bg-[#e3c58e] " />}
             </Link>
+            </div>
           )
         })}
       </nav>
