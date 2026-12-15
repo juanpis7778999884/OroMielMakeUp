@@ -25,6 +25,7 @@ function statusBadge(product: Product) {
 export function ProductCard({ product, whatsapp }: { product: Product; whatsapp?: string | null }) {
   const { addItem } = useCart()
   const [added, setAdded] = useState(false)
+  const [imageLoaded, setImageLoaded] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(null)
   const image = product.product_images?.[0]?.url || PLACEHOLDER
   const badge = statusBadge(product)
@@ -49,13 +50,16 @@ export function ProductCard({ product, whatsapp }: { product: Product; whatsapp?
       transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
       className="product-card-motion group flex h-full min-w-0 flex-col"
     >
-      <Link href={`/producto/${product.slug}`} className="product-visual relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-porcelain">
+      <Link href={`/producto/${product.slug}`} className="product-visual relative block aspect-[4/5] overflow-hidden rounded-[4px] bg-porcelain"
+        data-loaded={imageLoaded}>
         <Image
           src={image}
           alt={product.name}
           fill
+          onLoad={() => setImageLoaded(true)}
+          onError={() => setImageLoaded(true)}
           sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, (max-width: 1600px) 25vw, 380px"
-          className="product-image object-contain p-3 transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.075]"
+          className={cn("product-image object-contain p-3 transition-[transform,opacity] duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.075]", imageLoaded ? "opacity-100" : "opacity-0")}
         />
         <span aria-hidden="true" className="product-image-glint pointer-events-none absolute inset-0 z-[1]" />
         <span className="absolute left-2 top-2 z-[2] flex flex-col items-start gap-1">
