@@ -507,3 +507,160 @@
   .button-luxe,
   .button-outline-luxe { transition-duration: 0.01ms !important; }
 }
+
+
+/* ============================================================
+   OroMiel Admin — atelier dashboard visual system
+   Estilos exclusivamente visuales; no altera comportamiento.
+   ============================================================ */
+.admin-shell {
+  background:
+    radial-gradient(ellipse at 82% 0%, oklch(0.94 0.035 78 / 0.38), transparent 34%),
+    var(--background);
+}
+.admin-sidebar {
+  color: #f8f0e4;
+  background:
+    radial-gradient(ellipse at 12% 0%, oklch(0.43 0.09 63 / 0.22), transparent 42%),
+    linear-gradient(165deg, #292019 0%, #211912 52%, #19130f 100%);
+  border-right: 1px solid rgb(255 255 255 / 7%);
+  box-shadow: 14px 0 42px -34px rgb(27 18 11 / 45%);
+}
+.admin-sidebar-brand {
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+}
+.admin-sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(226 197 142 / 22%) transparent;
+}
+.admin-nav-link.is-active {
+  color: #fff8ed;
+  background: linear-gradient(105deg, rgb(205 166 104 / 21%), rgb(205 166 104 / 8%));
+  box-shadow: inset 2px 0 0 #d8b77a, 0 7px 20px -16px rgb(0 0 0 / 70%);
+}
+.admin-nav-link.is-active svg { color: #e3c58e; }
+.admin-sidebar-footer { border-color: rgb(255 255 255 / 10%); }
+.admin-mobile-header {
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 18%, var(--border));
+  background: rgb(255 253 248 / 92%);
+  backdrop-filter: blur(18px);
+}
+.admin-main {
+  background:
+    radial-gradient(ellipse at 92% 4%, oklch(0.91 0.045 78 / 0.24), transparent 27%),
+    #f8f6f1;
+}
+.admin-page { animation: admin-page-enter .55s cubic-bezier(.22,1,.36,1) both; }
+@keyframes admin-page-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.admin-dashboard > div:first-child h1 {
+  font-size: clamp(2rem, 3vw, 2.65rem);
+  letter-spacing: -.035em;
+  line-height: 1;
+}
+.admin-dashboard > div:first-child p {
+  letter-spacing: .015em;
+}
+.admin-dashboard > div:first-child > div:first-child::before {
+  content: "OROMIEL MAKEUP  /  CONTROL CENTER";
+  display: block;
+  margin-bottom: 12px;
+  color: var(--gold-ink);
+  font-size: .59rem;
+  font-weight: 600;
+  letter-spacing: .24em;
+}
+.admin-dashboard [data-slot="card"] {
+  border: 1px solid rgb(105 78 47 / 10%);
+  border-radius: 18px;
+  background: rgb(255 254 250 / 88%);
+  box-shadow: 0 2px 5px rgb(52 37 22 / 2%), 0 14px 35px -28px rgb(52 37 22 / 20%);
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, border-color .35s ease;
+}
+.admin-dashboard [data-slot="card"]:hover {
+  border-color: rgb(166 126 69 / 24%);
+  box-shadow: 0 16px 34px -27px rgb(52 37 22 / 28%);
+}
+.admin-dashboard a.group:hover [data-slot="card"] { transform: translateY(-3px); }
+.admin-dashboard [data-slot="card-header"] { border-color: rgb(105 78 47 / 10%); }
+.admin-dashboard [data-slot="card-title"] { letter-spacing: -.01em; }
+.admin-dashboard .grid > a [data-slot="card"] { min-height: 116px; }
+.admin-dashboard .grid > a [data-slot="card-content"] { padding: 22px; }
+.admin-dashboard .grid > a [data-slot="card-content"] > div > div:last-child {
+  border-radius: 13px;
+  background: linear-gradient(145deg, #f3eadb, #fbf7ef);
+  color: #927044;
+}
+.admin-dashboard section h2 {
+  letter-spacing: -.025em;
+  font-size: 1.55rem;
+}
+.admin-dashboard section h2::after {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 2px;
+  margin-top: 9px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.admin-dashboard [data-slot="card-content"] p.font-serif,
+.admin-dashboard [data-slot="card-content"] .font-serif.text-2xl {
+  letter-spacing: -.035em;
+}
+.admin-dashboard .rounded-full.bg-foreground\/5 {
+  background: #f3eadb;
+  color: #8e6c3f;
+}
+.admin-dashboard a[href^="/admin/"] {
+  transition: color .25s ease, background-color .25s ease;
+}
+.admin-dashboard a[href^="/admin/"]:focus-visible {
+  outline-offset: 4px;
+}
+.admin-dashboard .h-2.overflow-hidden {
+  height: 7px;
+  border-radius: 999px;
+  background: #eee7dc;
+}
+.admin-dashboard .h-2.overflow-hidden > div {
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a47b48, #d6b77e);
+}
+.admin-dashboard .divide-y > a:hover { background: #faf5ec; }
+.admin-dashboard .size-10.overflow-hidden { border-radius: 11px; }
+.admin-dashboard .grid.gap-3 > a {
+  border-radius: 13px;
+  background: rgb(255 254 250 / 75%);
+  padding: 15px;
+}
+.admin-dashboard .grid.gap-3 > a:hover {
+  transform: translateY(-2px);
+  border-color: rgb(166 126 69 / 35%);
+  background: #fffdf8;
+}
+.admin-dashboard button[data-slot="button"] {
+  border-radius: 999px;
+  box-shadow: 0 8px 18px -13px rgb(70 45 20 / 55%);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.admin-dashboard button[data-slot="button"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px -13px rgb(70 45 20 / 45%);
+}
+.admin-main :is(input, select, textarea) {
+  border-radius: 11px;
+}
+.admin-main :is(button, a) { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 640px) {
+  .admin-page { padding-top: 22px; padding-bottom: 34px; }
+  .admin-dashboard { gap: 1.5rem; }
+  .admin-dashboard [data-slot="card"] { border-radius: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-page { animation: none; }
+  .admin-dashboard [data-slot="card"],
+  .admin-dashboard button[data-slot="button"] { transition: none; }
+}
