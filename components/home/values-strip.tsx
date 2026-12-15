@@ -20,12 +20,12 @@ export function ValuesStrip() {
         <GoldLine />
         <ul className="grid grid-cols-2 gap-x-5 gap-y-10 pt-10 lg:grid-cols-4 lg:gap-10">
           {values.map((value, i) => (
-            <li key={value.title} className="min-w-0">
+            <li key={value.title} className="group min-w-0">
               <Reveal delay={i * 0.09}>
-                <span className="flex h-14 w-12 items-center justify-center bg-gold/15 text-gold-ink" style={{ clipPath: HEXAGON }}>
+                <span className="flex h-14 w-12 items-center justify-center bg-gold/15 text-gold-ink transition-all duration-500 group-hover:-translate-y-1 group-hover:bg-gold group-hover:text-white group-hover:shadow-luxe" style={{ clipPath: HEXAGON }}>
                   <value.icon className="size-5" strokeWidth={1.4} />
                 </span>
-                <h3 className="mt-4 font-serif text-2xl font-normal leading-tight">{value.title}</h3>
+                <h3 className="mt-4 font-serif text-2xl font-normal leading-tight transition-colors duration-300 group-hover:text-gold-ink">{value.title}</h3>
                 <p className="mt-2 max-w-[18rem] text-sm font-light leading-relaxed text-muted-foreground">{value.desc}</p>
               </Reveal>
             </li>
