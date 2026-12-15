@@ -154,13 +154,23 @@ export function CatalogBrowser({
 
   return (
     <div className="mx-auto max-w-[1600px] px-4 pb-16 sm:px-8 lg:px-14">
-      <header className="flex items-end justify-between gap-4 pb-4 pt-7 sm:pt-12">
-        <h1 className="font-serif text-4xl font-light leading-none tracking-[-0.02em] sm:text-6xl">
-          El <em className="text-gold">catálogo</em>
-        </h1>
-        <p aria-live="polite" className="shrink-0 text-sm font-light text-muted-foreground">
-          {total} {total === 1 ? "producto" : "productos"}
-        </p>
+      <header className="relative flex flex-col gap-5 overflow-hidden pb-6 pt-8 sm:flex-row sm:items-end sm:justify-between sm:gap-8 sm:pb-8 sm:pt-14">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 size-48 rounded-full border border-gold/15 sm:size-64" />
+        <div className="relative min-w-0">
+          <p className="eyebrow mb-3">MAQUILLAJE · SKINCARE · ACCESORIOS</p>
+          <h1 className="font-serif text-4xl font-light leading-[0.98] tracking-[-0.025em] sm:text-6xl lg:text-7xl">
+            Encuentra tus <em className="text-gold">favoritos</em>
+          </h1>
+          <p className="mt-3 max-w-xl text-sm font-light leading-relaxed text-muted-foreground sm:text-base">
+            Explora nuestra selección y descubre productos para cada versión de ti.
+          </p>
+        </div>
+        <div className="relative flex shrink-0 items-center gap-3 self-start rounded-full border border-gold/30 bg-background/80 px-4 py-2.5 sm:self-auto">
+          <span aria-hidden="true" className="size-2 rounded-full bg-gold" />
+          <p aria-live="polite" className="text-sm font-medium tabular-nums">
+            {total} {total === 1 ? "producto" : "productos"}
+          </p>
+        </div>
       </header>
 
       {/* Búsqueda y categorías siempre a la mano, justo debajo de la barra del sitio */}
