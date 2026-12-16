@@ -202,7 +202,7 @@ export async function getHomepageImages(): Promise<{ id: string; title: string; 
       .select('id,title,image_url,sort_order')
       .eq('is_active', true)
       .order('sort_order', { ascending: true })
-      .limit(4)
+      .limit(5)
     return data ?? []
   } catch {
     return []

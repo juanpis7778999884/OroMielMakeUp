@@ -3,6 +3,7 @@ import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import { GoldGlow } from "@/components/deco/gold-glow"
 import type { Product } from "@/lib/types"
+import { pickSideFallback, productPhotos } from "@/lib/home-images"
 
 type HomeImage = { id: string; title: string; image_url: string }
 
@@ -17,15 +18,21 @@ export function HeroSection({
   products?: Product[]
   homepageImages?: HomeImage[]
 }) {
-  // La primera foto que sube el admin manda en la portada; las demás van a la galería.
-  const business = homepageImages.find((item) => item.image_url)
-  const withPhoto = products.filter((product) => product.product_images?.[0]?.url)
-  const main = business
-    ? { src: business.image_url, alt: business.title || "Fotografía de Oromiel Makeup", href: null, cover: true }
-    : withPhoto[0]
-      ? { src: withPhoto[0].product_images![0].url, alt: withPhoto[0].name, href: `/producto/${withPhoto[0].slug}`, cover: false }
+  // Las fotos del admin mandan: la 1.ª es la portada y la 2.ª la tarjeta pequeña.
+  // Si faltan, se usan fotos del catálogo.
+  const [first, second] = homepageImages.filter((item) => item.image_url)
+  const photos = productPhotos(products)
+  const main = first
+    ? { src: first.image_url, alt: first.title || "Fotografía de Oromiel Makeup", href: null as string | null, cover: true }
+    : photos[0]
+      ? { src: photos[0].url, alt: photos[0].title, href: `/producto/${products.find((p) => p.id === photos[0].id)?.slug}`, cover: false }
       : null
-  const side = business ? withPhoto[0] : withPhoto[1]
+  const sideFallback = pickSideFallback(photos, main?.src)
+  const side = second
+    ? { src: second.image_url, alt: second.title || "Fotografía de Oromiel Makeup", href: null as string | null, cover: true }
+    : sideFallback
+      ? { src: sideFallback.url, alt: sideFallback.title, href: `/producto/${products.find((p) => p.id === sideFallback.id)?.slug}`, cover: false }
+      : null
   const words = (title?.trim() || "Belleza que te hace brillar").split(/\s+/)
 
   const mainPicture = main && (
@@ -94,18 +101,22 @@ export function HeroSection({
               )}
             </div>
           </div>
-          {side && (
-            <Link
-              href={`/producto/${side.slug}`}
-              className="arch-in absolute bottom-0 left-0 block w-[38%] rounded-t-full border-[6px] border-background bg-porcelain shadow-luxe"
-              style={{ animationDelay: "0.55s" }}
-            >
-              <span className="relative block aspect-[3/4] overflow-hidden rounded-t-full">
-                <Image src={side.product_images![0].url} alt={side.name} fill sizes="(max-width: 1024px) 34vw, 16vw" className="object-contain p-3 pt-8" />
-              </span>
-              <span className="block truncate px-3 pb-2 text-center font-serif text-base italic">{side.name}</span>
-            </Link>
-          )}
+          {side && (() => {
+            const className = "arch-in absolute bottom-0 left-0 block w-[38%] rounded-t-full border-[6px] border-background bg-porcelain shadow-luxe"
+            const inner = (
+              <>
+                <span className="relative block aspect-[3/4] overflow-hidden rounded-t-full">
+                  <Image src={side.src} alt={side.alt} fill sizes="(max-width: 1024px) 34vw, 16vw" className={side.cover ? "object-cover" : "object-contain p-3 pt-8"} />
+                </span>
+                <span className="block truncate px-3 pb-2 text-center font-serif text-base italic">{side.alt}</span>
+              </>
+            )
+            return side.href ? (
+              <Link href={side.href} className={className} style={{ animationDelay: "0.55s" }}>{inner}</Link>
+            ) : (
+              <div className={className} style={{ animationDelay: "0.55s" }}>{inner}</div>
+            )
+          })()}
         </div>
       </div>
     </section>
