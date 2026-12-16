@@ -7,8 +7,9 @@ import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 
 type HomeImage = { id:string; title:string; image_url:string; sort_order:number; is_active:boolean }
+type SuggestedImage = { id:string; title:string; image_url:string }
 
-export function HomepageImageManager({ initialImages }: { initialImages:HomeImage[] }) {
+export function HomepageImageManager({ initialImages, suggestedImages = [] }: { initialImages:HomeImage[]; suggestedImages?:SuggestedImage[] }) {
  const [images,setImages]=useState(initialImages)
  const [title,setTitle]=useState("")
  const [file,setFile]=useState<File|null>(null)
@@ -24,6 +25,18 @@ export function HomepageImageManager({ initialImages }: { initialImages:HomeImag
   const {error}=await supabase.storage.from("promotion-images").upload(path,selected,{contentType:selected.type,upsert:false})
   if(error) throw error
   return {url:supabase.storage.from("promotion-images").getPublicUrl(path).data.publicUrl,path}
+ }
+ async function addSuggestedImage(item:SuggestedImage) {
+  if(images.some((image)=>image.image_url===item.image_url)){setMessage("Esta fotografía ya está agregada.");return}
+  setBusy(true);setMessage("")
+  try {
+   const supabase=createClient()
+   const {data,error}=await supabase.from("homepage_images").insert({title:item.title,image_url:item.image_url,sort_order:images.length,is_active:true}).select("*").single()
+   if(error)throw error
+   setImages(current=>[...current,data as HomeImage])
+   setMessage("Fotografía agregada al inicio. Puedes reemplazarla cuando quieras.")
+  }catch(e){setMessage(e instanceof Error?e.message:"No se pudo agregar la fotografía.")}
+  finally{setBusy(false)}
  }
  async function addImage() {
   if(!file){setMessage("Selecciona una imagen primero.");return}
@@ -77,7 +90,7 @@ export function HomepageImageManager({ initialImages }: { initialImages:HomeImag
  return <div className="space-y-6">
   <section className="border border-border/40 p-5">
    <h2 className="font-serif text-lg">Agregar fotografía</h2>
-   <p className="mt-1 text-xs text-muted-foreground">Las imágenes activas aparecen en el mosaico del banner principal. Puedes reemplazarlas, ocultarlas y ordenar su posición.</p>
+   <p className="mt-1 text-xs text-muted-foreground">La primera foto activa se usa en la portada y las tres primeras también aparecen en “Nuestro rincón”. Puedes agregar fotos propias, reemplazarlas, ocultarlas y ordenarlas.</p>
    <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1.2fr_auto]">
     <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Nombre de la fotografía" className="h-10 border border-border/50 bg-background px-3 text-sm"/>
     <input ref={inputRef} type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0]??null)} className="h-10 w-full border border-border/50 bg-background p-1.5 text-xs"/>
@@ -86,7 +99,8 @@ export function HomepageImageManager({ initialImages }: { initialImages:HomeImag
   </section>
   {message&&<p role="status" className="border border-border/40 bg-secondary/30 px-4 py-3 text-sm">{message}</p>}
   <div className="flex items-center justify-between"><h2 className="font-serif text-lg">Fotografías del inicio</h2><span className="text-xs text-muted-foreground">{images.length} en total</span></div>
-  {!images.length?<div className="border border-dashed border-border/50 p-12 text-center text-sm text-muted-foreground">Aún no has agregado fotografías. Se mostrarán las imágenes predeterminadas de la tienda.</div>:
+  {!images.length&&suggestedImages.length>0&&<section className="space-y-3"><div><h3 className="font-serif text-base">Fotografías que ya usa tu tienda</h3><p className="mt-1 text-xs text-muted-foreground">Puedes añadir cualquiera de estas fotos al mosaico del inicio y después reemplazarla por otra imagen sin cambiar la foto del producto.</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{suggestedImages.map(item=><article key={item.id} className="overflow-hidden border border-border/40"><div className="relative aspect-[4/3] bg-secondary/40"><Image src={item.image_url} alt={item.title} fill sizes="(max-width:768px) 50vw,25vw" className="object-contain p-3" unoptimized/></div><div className="flex items-center justify-between gap-2 p-3"><span className="min-w-0 truncate text-xs">{item.title}</span><Button size="sm" disabled={busy} onClick={()=>addSuggestedImage(item)}>Agregar</Button></div></article>)}</div></section>}
+  {!images.length?<div className="border border-dashed border-border/50 p-8 text-center text-sm text-muted-foreground">Todavía no hay fotos personalizadas. Agrega una de las fotografías de tu tienda o sube cualquier imagen desde tu computador.</div>:
    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{images.map((item,index)=><article key={item.id} className="overflow-hidden border border-border/40">
     <div className="relative aspect-[4/3] bg-secondary/50"><Image src={item.image_url} alt={item.title} fill sizes="(max-width:768px) 100vw,33vw" className="object-cover" unoptimized/><span className="absolute left-2 top-2 bg-background/90 px-2 py-1 text-xs">#{index+1}</span>{!item.is_active&&<span className="absolute bottom-2 left-2 bg-background/90 px-2 py-1 text-xs">Oculta</span>}</div>
     <div className="space-y-3 p-3">
