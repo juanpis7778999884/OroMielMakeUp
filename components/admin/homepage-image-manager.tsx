@@ -88,6 +88,7 @@ export function HomepageImageManager({ initialImages, suggestedImages = [] }: { 
   const failed=results.find(x=>x.error);if(failed?.error)setMessage(failed.error.message);setBusy(false)
  }
  return <div className="space-y-6">
+  <div className="flex justify-end"><a href="#fotografias-del-inicio" className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Volver al listado de fotografías</a></div>
   <section className="border border-border/40 p-5">
    <h2 className="font-serif text-lg">Agregar fotografía</h2>
    <p className="mt-1 text-xs text-muted-foreground">La primera foto activa se usa en la portada y las tres primeras también aparecen en “Nuestro rincón”. Puedes agregar fotos propias, reemplazarlas, ocultarlas y ordenarlas.</p>
@@ -98,7 +99,7 @@ export function HomepageImageManager({ initialImages, suggestedImages = [] }: { 
    </div>
   </section>
   {message&&<p role="status" className="border border-border/40 bg-secondary/30 px-4 py-3 text-sm">{message}</p>}
-  <div className="flex items-center justify-between"><h2 className="font-serif text-lg">Fotografías del inicio</h2><span className="text-xs text-muted-foreground">{images.length} en total</span></div>
+  <div id="fotografias-del-inicio" className="flex items-center justify-between scroll-mt-6"><h2 className="font-serif text-lg">Fotografías del inicio</h2><span className="text-xs text-muted-foreground">{images.length} en total</span></div>
   {!images.length&&suggestedImages.length>0&&<section className="space-y-3"><div><h3 className="font-serif text-base">Fotografías que ya usa tu tienda</h3><p className="mt-1 text-xs text-muted-foreground">Puedes añadir cualquiera de estas fotos al mosaico del inicio y después reemplazarla por otra imagen sin cambiar la foto del producto.</p></div><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{suggestedImages.map(item=><article key={item.id} className="overflow-hidden border border-border/40"><div className="relative aspect-[4/3] bg-secondary/40"><Image src={item.image_url} alt={item.title} fill sizes="(max-width:768px) 50vw,25vw" className="object-contain p-3" unoptimized/></div><div className="flex items-center justify-between gap-2 p-3"><span className="min-w-0 truncate text-xs">{item.title}</span><Button size="sm" disabled={busy} onClick={()=>addSuggestedImage(item)}>Agregar</Button></div></article>)}</div></section>}
   {!images.length?<div className="border border-dashed border-border/50 p-8 text-center text-sm text-muted-foreground">Todavía no hay fotos personalizadas. Agrega una de las fotografías de tu tienda o sube cualquier imagen desde tu computador.</div>:
    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{images.map((item,index)=><article key={item.id} className="overflow-hidden border border-border/40">
