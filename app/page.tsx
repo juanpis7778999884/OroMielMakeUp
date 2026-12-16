@@ -52,7 +52,7 @@ export default async function HomePage() {
         <ValuesStrip />
         <PromotionHighlight promotions={promotions} />
         <NewArrivalsSection products={arrivals} whatsapp={settings?.whatsapp} />
-        <PhotoSpacesSection images={images.slice(1, 4)} />
+        <PhotoSpacesSection images={images.slice(0, 3)} />
         <PhilosophySection />
         <FeaturedSection id="destacados" title={<>Nuestros <em className="text-gold">destacados</em></>} note="Selección especial." products={featured} whatsapp={settings?.whatsapp} tinted />
         <FeaturedSection id="mas-vendidos" title={<>Los más <em className="text-gold">vendidos</em></>} note="Favoritos de nuestras clientas." products={bestsellers} whatsapp={settings?.whatsapp} />
