@@ -16,6 +16,7 @@ export function HomepageImageManager({ initialImages, suggestedImages = [] }: { 
  const [busy,setBusy]=useState(false)
  const [message,setMessage]=useState("")
  const inputRef=useRef<HTMLInputElement>(null)
+ function returnToList() { document.getElementById("fotografias-del-inicio")?.scrollIntoView({behavior:"smooth",block:"start"}) }
 
  async function storeFile(selected:File) {
   if(!selected.type.startsWith("image/")||selected.size>10*1024*1024) throw new Error("Selecciona una imagen válida de máximo 10 MB.")
@@ -35,6 +36,7 @@ export function HomepageImageManager({ initialImages, suggestedImages = [] }: { 
    if(error)throw error
    setImages(current=>[...current,data as HomeImage])
    setMessage("Fotografía agregada al inicio. Puedes reemplazarla cuando quieras.")
+   returnToList()
   }catch(e){setMessage(e instanceof Error?e.message:"No se pudo agregar la fotografía.")}
   finally{setBusy(false)}
  }
@@ -46,7 +48,7 @@ export function HomepageImageManager({ initialImages, suggestedImages = [] }: { 
    const {data,error}=await supabase.from("homepage_images").insert({title:title.trim()||"Imagen de inicio",image_url:stored.url,sort_order:images.length,is_active:true}).select("*").single()
    if(error){await supabase.storage.from("promotion-images").remove([stored.path]);throw error}
    setImages(current=>[...current,data as HomeImage]);setTitle("");setFile(null);if(inputRef.current)inputRef.current.value=""
-   setMessage("Imagen agregada correctamente.")
+   setMessage("Imagen agregada correctamente.");returnToList()
   } catch(e){setMessage(e instanceof Error?e.message:"No se pudo agregar la imagen.")}
   finally{setBusy(false)}
  }
@@ -59,14 +61,14 @@ export function HomepageImageManager({ initialImages, suggestedImages = [] }: { 
    setImages(current=>current.map(x=>x.id===item.id?{...x,image_url:stored.url}:x))
    const marker="/object/public/promotion-images/"
    try{const u=new URL(item.image_url);const i=u.pathname.indexOf(marker);if(i>=0)await supabase.storage.from("promotion-images").remove([decodeURIComponent(u.pathname.slice(i+marker.length))])}catch{}
-   setMessage("Fotografía reemplazada.")
+   setMessage("Fotografía reemplazada.");returnToList()
   }catch(e){setMessage(e instanceof Error?e.message:"No se pudo reemplazar la imagen.")}
   finally{setBusy(false)}
  }
  async function patch(item:HomeImage,changes:Partial<HomeImage>) {
   setBusy(true);setMessage("")
   const supabase=createClient();const {error}=await supabase.from("homepage_images").update(changes).eq("id",item.id)
-  if(error)setMessage(error.message);else setImages(current=>current.map(x=>x.id===item.id?{...x,...changes}:x))
+  if(error)setMessage(error.message);else {setImages(current=>current.map(x=>x.id===item.id?{...x,...changes}:x));returnToList()}
   setBusy(false)
  }
  async function remove(item:HomeImage) {
@@ -78,14 +80,14 @@ export function HomepageImageManager({ initialImages, suggestedImages = [] }: { 
   try{const u=new URL(item.image_url);const i=u.pathname.indexOf(marker);if(i>=0)await supabase.storage.from("promotion-images").remove([decodeURIComponent(u.pathname.slice(i+marker.length))])}catch{}
   const remaining=images.filter(x=>x.id!==item.id).map((x,i)=>({...x,sort_order:i}))
   setImages(remaining);await Promise.all(remaining.map(x=>supabase.from("homepage_images").update({sort_order:x.sort_order}).eq("id",x.id)))
-  setBusy(false);setMessage("Imagen eliminada.")
+  setBusy(false);setMessage("Imagen eliminada.");returnToList()
  }
  async function move(index:number,delta:number) {
   const next=[...images];const target=index+delta;if(target<0||target>=next.length)return
   ;[next[index],next[target]]=[next[target],next[index]]
   const ordered=next.map((x,i)=>({...x,sort_order:i}));setImages(ordered);setBusy(true)
   const supabase=createClient();const results=await Promise.all(ordered.map(x=>supabase.from("homepage_images").update({sort_order:x.sort_order}).eq("id",x.id)))
-  const failed=results.find(x=>x.error);if(failed?.error)setMessage(failed.error.message);setBusy(false)
+  const failed=results.find(x=>x.error);if(failed?.error)setMessage(failed.error.message);else returnToList();setBusy(false)
  }
  return <div className="space-y-6">
   <div className="flex justify-end"><a href="#fotografias-del-inicio" className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Volver al listado de fotografías</a></div>
