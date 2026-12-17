@@ -1,18 +1,24 @@
 import type { Product } from "@/lib/types"
 
-/** Cuántas fotos del inicio se usan en total: 2 de portada + 3 de "Nuestro rincón". */
-export const HOME_IMAGE_LIMIT = 5
-
 export type HomePhotoOption = { id: string; title: string; url: string }
 
-/** Fotos de catálogo que el inicio usa mientras no haya una foto propia en ese espacio. */
+/** Fotos de catálogo que se pueden agregar al inicio como fotos propias. */
 export function productPhotos(products: Product[]): HomePhotoOption[] {
   return products
     .filter((product) => product.product_images?.[0]?.url)
     .map((product) => ({ id: product.id, title: product.name, url: product.product_images![0].url }))
 }
 
-/** Foto de catálogo para la tarjeta pequeña de la portada (nunca repite la foto principal). */
-export function pickSideFallback<T extends { url: string }>(photos: T[], mainUrl?: string | null): T | undefined {
-  return photos.find((photo) => photo.url !== mainUrl)
+/** Marco de cada foto de "Nuestro rincón": arco, recto, arco y vuelve a empezar. */
+export const CORNER_SHAPES = ["arch", "rect", "arch"] as const
+export function cornerShape(position: number) {
+  return CORNER_SHAPES[position % CORNER_SHAPES.length]
+}
+
+/** Nombre del lugar que ocupa cada foto activa, según su posición. */
+export function homeSlotLabel(position: number) {
+  if (position === 0) return "Portada principal"
+  if (position === 1) return "Portada pequeña"
+  const n = position - 1
+  return `Nuestro rincón · ${n} (${cornerShape(n - 1) === "arch" ? "marco en arco" : "marco recto"})`
 }

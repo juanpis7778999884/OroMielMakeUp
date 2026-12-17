@@ -2,37 +2,22 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import { GoldGlow } from "@/components/deco/gold-glow"
-import type { Product } from "@/lib/types"
-import { pickSideFallback, productPhotos } from "@/lib/home-images"
 
 type HomeImage = { id: string; title: string; image_url: string }
 
 export function HeroSection({
   title,
   subtitle,
-  products = [],
   homepageImages = [],
 }: {
   title?: string | null
   subtitle?: string | null
-  products?: Product[]
   homepageImages?: HomeImage[]
 }) {
-  // Las fotos del admin mandan: la 1.ª es la portada y la 2.ª la tarjeta pequeña.
-  // Si faltan, se usan fotos del catálogo.
+  // Solo se muestran las fotos del admin: la 1.ª es la portada y la 2.ª la tarjeta pequeña.
   const [first, second] = homepageImages.filter((item) => item.image_url)
-  const photos = productPhotos(products)
-  const main = first
-    ? { src: first.image_url, alt: first.title || "Fotografía de Oromiel Makeup", href: null as string | null, cover: true }
-    : photos[0]
-      ? { src: photos[0].url, alt: photos[0].title, href: `/producto/${products.find((p) => p.id === photos[0].id)?.slug}`, cover: false }
-      : null
-  const sideFallback = pickSideFallback(photos, main?.src)
-  const side = second
-    ? { src: second.image_url, alt: second.title || "Fotografía de Oromiel Makeup", href: null as string | null, cover: true }
-    : sideFallback
-      ? { src: sideFallback.url, alt: sideFallback.title, href: `/producto/${products.find((p) => p.id === sideFallback.id)?.slug}`, cover: false }
-      : null
+  const main = first ? { src: first.image_url, alt: first.title || "Fotografía de Oromiel Makeup", href: null as string | null, cover: true } : null
+  const side = second ? { src: second.image_url, alt: second.title || "Fotografía de Oromiel Makeup", href: null as string | null, cover: true } : null
   const words = (title?.trim() || "Belleza que te hace brillar").split(/\s+/)
 
   const mainPicture = main && (
@@ -51,7 +36,7 @@ export function HeroSection({
       <div aria-hidden="true" className="honeycomb fade-radial pointer-events-none absolute -right-1/4 -top-1/4 -z-10 h-[90%] w-[90%]" />
       <GoldGlow />
 
-      <div className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pb-20 pt-10 sm:px-8 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:px-14 lg:pb-28 lg:pt-20">
+      <div className={`relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 items-center gap-12 px-5 pb-20 pt-10 sm:px-8 sm:pt-16 lg:gap-16 lg:px-14 lg:pb-28 lg:pt-20 ${main ? "lg:grid-cols-[1.15fr_0.85fr]" : ""}`}>
         <div className="min-w-0">
           <p className="arch-in font-script text-[2.1rem] leading-tight text-gold-ink sm:text-5xl">
             desde El Carmen de Chucurí
@@ -85,6 +70,7 @@ export function HeroSection({
           </div>
         </div>
 
+        {main && (
         <div className="relative mx-auto w-full max-w-[30rem] pb-10 lg:max-w-none">
           <div aria-hidden="true" className="arch pointer-events-none absolute inset-x-[7%] bottom-16 top-[-14px] border border-gold/50" />
           <div className="arch-in relative ml-auto aspect-[4/5] w-[88%]" style={{ animationDelay: "0.25s" }}>
@@ -118,6 +104,7 @@ export function HeroSection({
             )
           })()}
         </div>
+        )}
       </div>
     </section>
   )
